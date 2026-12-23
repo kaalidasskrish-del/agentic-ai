@@ -59,4 +59,5 @@ Frontend `npm run typecheck` — pass at commit.
 
 ## Git
 
-Recorded after push.
+- **Commit:** `f1ce1ba` — Phase 5: Automation Generator agent, validation, Temporal workflow.
+- **Push:** `origin/main` (`d995b82..f1ce1ba`).

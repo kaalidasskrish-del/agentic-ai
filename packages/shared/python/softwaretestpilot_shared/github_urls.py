@@ -43,15 +43,11 @@ def parse_github_repository(url_or_slug: str, *, branch: str | None = None) -> G
 
     ssh = _GITHUB_SSH.match(value)
     if ssh:
-        return GitHubRepoRef(
-            owner=ssh.group("owner"), repo=ssh.group("repo"), branch=branch
-        )
+        return GitHubRepoRef(owner=ssh.group("owner"), repo=ssh.group("repo"), branch=branch)
 
     https = _GITHUB_HTTPS.match(value)
     if https:
-        return GitHubRepoRef(
-            owner=https.group("owner"), repo=https.group("repo"), branch=branch
-        )
+        return GitHubRepoRef(owner=https.group("owner"), repo=https.group("repo"), branch=branch)
 
     parsed = urlparse(value)
     if parsed.scheme in {"http", "https", "git", "ssh"}:

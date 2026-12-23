@@ -99,9 +99,7 @@ async def get_version_detail(
     )
     if version is None:
         raise ApplicationError("version_not_found", "Project version not found.", 404)
-    job = await db.scalar(
-        select(DiscoveryJob).where(DiscoveryJob.project_version_id == version.id)
-    )
+    job = await db.scalar(select(DiscoveryJob).where(DiscoveryJob.project_version_id == version.id))
     findings: list[DiscoveryFinding] = []
     if job:
         findings = list(
@@ -188,6 +186,28 @@ async def get_import(
     return ProjectImportResponse.model_validate(row)
 
 
+@router.post("/{import_id}/retry", response_model=ProjectImportResponse, status_code=201)
+async def retry_import_route(
+    workspace_id: uuid.UUID,
+    project_id: uuid.UUID,
+    import_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db_session),
+    settings: ApiSettings = Depends(get_settings),
+    temporal: Client = Depends(get_temporal_client),
+) -> ProjectImportResponse:
+    row = await import_service.retry_import(
+        db,
+        settings,
+        temporal,
+        workspace_id=workspace_id,
+        project_id=project_id,
+        import_id=import_id,
+        user_id=user.id,
+    )
+    return ProjectImportResponse.model_validate(row)
+
+
 @router.post("/{import_id}/cancel", response_model=ProjectImportResponse)
 async def cancel_import(
     workspace_id: uuid.UUID,
@@ -206,4 +226,3 @@ async def cancel_import(
         user_id=user.id,
     )
     return ProjectImportResponse.model_validate(row)
-

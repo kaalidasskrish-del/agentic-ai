@@ -20,6 +20,7 @@ class ProjectImportResponse(BaseModel):
     failure_code: str | None
     failure_message: str | None
     retry_count: int
+    retried_from_import_id: uuid.UUID | None
     started_at: datetime | None
     completed_at: datetime | None
     created_at: datetime

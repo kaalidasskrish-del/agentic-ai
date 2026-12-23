@@ -112,9 +112,7 @@ async def test_role_enforcement_for_member_management(client: AsyncClient) -> No
     member_email = unique_email("member-role")
 
     owner = await register(client, owner_email)
-    workspace = (
-        await client.post("/api/v1/workspaces", json={"name": "Role testing"})
-    ).json()
+    workspace = (await client.post("/api/v1/workspaces", json={"name": "Role testing"})).json()
 
     invitation = await client.post(
         f"/api/v1/workspaces/{workspace['id']}/invitations",

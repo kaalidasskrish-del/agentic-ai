@@ -160,6 +160,7 @@ export type ProjectImport = {
   failure_code: string | null;
   failure_message: string | null;
   retry_count: number;
+  retried_from_import_id: string | null;
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
@@ -210,9 +211,18 @@ export const importApi = {
       method: "POST",
       body: JSON.stringify({ access_token }),
     }),
+  list: (workspaceId: string, projectId: string) =>
+    apiRequest<ProjectImport[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/imports`,
+    ),
   get: (workspaceId: string, projectId: string, importId: string) =>
     apiRequest<ProjectImport>(
       `/api/v1/workspaces/${workspaceId}/projects/${projectId}/imports/${importId}`,
+    ),
+  retry: (workspaceId: string, projectId: string, importId: string) =>
+    apiRequest<ProjectImport>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/imports/${importId}/retry`,
+      { method: "POST" },
     ),
   cancel: (workspaceId: string, projectId: string, importId: string) =>
     apiRequest<ProjectImport>(

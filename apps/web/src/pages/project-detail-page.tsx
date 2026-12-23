@@ -84,6 +84,11 @@ export function ProjectDetailPage() {
               Technical inventory
             </Link>
           </Button>
+          <Button variant="outline" asChild>
+            <Link to={`/w/${workspaceId}/projects/${projectId}/history`}>
+              Import history
+            </Link>
+          </Button>
           {project.status === "active" ? (
             <Button
               variant="outline"

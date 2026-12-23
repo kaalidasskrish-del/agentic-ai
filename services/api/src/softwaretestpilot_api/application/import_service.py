@@ -107,10 +107,7 @@ async def create_zip_import(
     db.add(import_row)
     await db.flush()
 
-    key = (
-        f"workspaces/{workspace_id}/projects/{project_id}/imports/"
-        f"{import_row.id}/original.zip"
-    )
+    key = f"workspaces/{workspace_id}/projects/{project_id}/imports/{import_row.id}/original.zip"
     digest = hashlib.sha256(payload).hexdigest()
     await store.put_bytes(key, payload, "application/zip")
     db.add(
@@ -131,6 +128,24 @@ async def create_zip_import(
     return import_row
 
 
+async def _fetch_github_repo_metadata(
+    settings: ApiSettings, full_name: str
+) -> tuple[bool, bool]:
+    """Return (exists, is_private). Unauthenticated GitHub API lookup."""
+    async with httpx.AsyncClient(base_url=settings.github_api_base_url, timeout=20) as client:
+        response = await client.get(f"/repos/{full_name}")
+    if response.status_code == 404:
+        return False, False
+    if response.status_code != 200:
+        raise ApplicationError(
+            "github_lookup_failed",
+            "Unable to look up the GitHub repository.",
+            502,
+        )
+    payload = response.json()
+    return True, bool(payload.get("private", True))
+
+
 async def create_github_import(
     db: AsyncSession,
     settings: ApiSettings,
@@ -144,13 +159,16 @@ async def create_github_import(
 ) -> ProjectImport:
     await assert_can_import(db, workspace_id=workspace_id, user_id=actor.id)
     ref = parse_github_repository(repository, branch=branch)
+    exists, is_private = await _fetch_github_repo_metadata(settings, ref.full_name)
+    if not exists:
+        raise ApplicationError("github_repo_not_found", "GitHub repository was not found.", 404)
     connection = await db.scalar(
         select(GitHubConnection).where(GitHubConnection.user_id == actor.id)
     )
-    if connection is None:
+    if is_private and connection is None:
         raise ApplicationError(
             "github_not_connected",
-            "Connect GitHub before importing private repositories.",
+            "Connect GitHub with a token that can read this private repository.",
             400,
         )
 
@@ -286,3 +304,92 @@ async def cancel_import(
     row.progress_message = "Cancellation requested."
     row.completed_at = datetime.now(UTC)
     return row
+
+
+async def retry_import(
+    db: AsyncSession,
+    settings: ApiSettings,
+    temporal: Client,
+    *,
+    workspace_id: uuid.UUID,
+    project_id: uuid.UUID,
+    import_id: uuid.UUID,
+    user_id: uuid.UUID,
+) -> ProjectImport:
+    await assert_can_import(db, workspace_id=workspace_id, user_id=user_id)
+    parent = await get_import_for_project(
+        db,
+        workspace_id=workspace_id,
+        project_id=project_id,
+        import_id=import_id,
+        user_id=user_id,
+    )
+    if parent.status not in {ImportStatus.failed, ImportStatus.cancelled}:
+        raise ApplicationError(
+            "import_not_retriable",
+            "Only failed or cancelled imports can be retried.",
+            409,
+        )
+
+    new_row = ProjectImport(
+        workspace_id=workspace_id,
+        project_id=project_id,
+        created_by_user_id=parent.created_by_user_id,
+        source_type=parent.source_type,
+        source_reference=parent.source_reference,
+        branch=parent.branch,
+        status=ImportStatus.pending,
+        progress_step="pending",
+        progress_message="Retry queued.",
+        retry_count=parent.retry_count + 1,
+        retried_from_import_id=parent.id,
+    )
+    db.add(new_row)
+    await db.flush()
+
+    if parent.source_type == ImportSourceType.zip:
+        original = await db.scalar(
+            select(ImportArtifact)
+            .where(ImportArtifact.import_id == parent.id)
+            .where(ImportArtifact.artifact_role == ArtifactRole.original_archive)
+        )
+        if original is None:
+            raise ApplicationError(
+                "import_retry_missing_archive",
+                "Original archive is missing; upload a new ZIP instead.",
+                422,
+            )
+        db.add(
+            ImportArtifact(
+                import_id=new_row.id,
+                workspace_id=workspace_id,
+                artifact_role=ArtifactRole.original_archive,
+                s3_key=original.s3_key,
+                byte_size=original.byte_size,
+                checksum_sha256=original.checksum_sha256,
+                content_type=original.content_type,
+            )
+        )
+    elif parent.source_type == ImportSourceType.github:
+        exists, is_private = await _fetch_github_repo_metadata(settings, parent.source_reference)
+        if not exists:
+            raise ApplicationError(
+                "github_repo_not_found",
+                "GitHub repository is no longer accessible.",
+                404,
+            )
+        if is_private:
+            connection = await db.scalar(
+                select(GitHubConnection).where(GitHubConnection.user_id == user_id)
+            )
+            if connection is None:
+                raise ApplicationError(
+                    "github_not_connected",
+                    "Connect GitHub before retrying a private repository import.",
+                    400,
+                )
+
+    workflow_id, run_id = await start_import_workflow(temporal, settings, import_id=new_row.id)
+    new_row.temporal_workflow_id = workflow_id
+    new_row.temporal_run_id = run_id
+    return new_row

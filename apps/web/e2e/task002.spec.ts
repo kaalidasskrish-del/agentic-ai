@@ -30,7 +30,9 @@ test("register, workspace, project, details, and logout", async ({ page }) => {
     .fill("End-to-end verification workspace");
   await page.getByRole("button", { name: "Create workspace" }).click();
 
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "New project" }).click();
 
   await page.getByLabel("Project name").fill("Checkout regression");

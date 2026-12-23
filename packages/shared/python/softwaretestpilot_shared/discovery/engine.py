@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-
-import tomllib
 
 
 @dataclass(frozen=True)
@@ -267,9 +266,7 @@ def _scan_pyproject(root: Path, path: Path, rel: str) -> list[DiscoveryRecord]:
 def _scan_requirements(path: Path, rel: str) -> list[DiscoveryRecord]:
     content = _read_text(path)
     lines = [
-        line.strip()
-        for line in content.splitlines()
-        if line.strip() and not line.startswith("#")
+        line.strip() for line in content.splitlines() if line.strip() and not line.startswith("#")
     ]
     return [
         DiscoveryRecord(

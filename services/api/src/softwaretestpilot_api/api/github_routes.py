@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,4 +35,3 @@ async def list_repositories(
 ) -> list[GitHubRepositoryResponse]:
     repos = await import_service.list_github_repositories(db, settings, actor=user)
     return [GitHubRepositoryResponse(**item) for item in repos]
-

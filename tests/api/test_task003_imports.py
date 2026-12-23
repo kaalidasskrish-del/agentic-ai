@@ -1,14 +1,19 @@
 import io
+import uuid
 import zipfile
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from httpx import AsyncClient
-
-from softwaretestpilot_api.api import imports as imports_module
-from softwaretestpilot_api.main import app
+from sqlalchemy.ext.asyncio import async_sessionmaker
 from tests.api.test_task002_identity import PASSWORD, register
 from tests.conftest import unique_email
+
+from softwaretestpilot_api.api import imports as imports_module
+from softwaretestpilot_api.application import import_service
+from softwaretestpilot_api.domain.import_enums import ImportStatus
+from softwaretestpilot_api.infrastructure.models.import_entities import ProjectImport
+from softwaretestpilot_api.main import app
 
 
 class MemoryArtifactStore:
@@ -114,9 +119,7 @@ async def test_zip_upload_persists_import_and_starts_workflow(
 
 
 @pytest.mark.asyncio
-async def test_rejects_unsafe_zip_before_storage(
-    client: AsyncClient, mock_temporal_and_s3
-) -> None:
+async def test_rejects_unsafe_zip_before_storage(client: AsyncClient, mock_temporal_and_s3) -> None:
     _, store = mock_temporal_and_s3
     email = unique_email("bad-zip")
     await register(client, email)
@@ -170,3 +173,94 @@ async def test_cross_tenant_import_detail_denied(client: AsyncClient, mock_tempo
         f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports/{import_id}"
     )
     assert cross_project.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_retry_failed_zip_creates_new_import(
+    client: AsyncClient,
+    mock_temporal_and_s3,
+    session_factory: async_sessionmaker,
+) -> None:
+    temporal, _store = mock_temporal_and_s3
+    email = unique_email("retry-zip")
+    await register(client, email)
+    workspace, project = await _workspace_and_project(client)
+
+    zip_bytes = _minimal_zip({"README.md": "retry me"})
+    created = await client.post(
+        f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports/zip",
+        files={"file": ("demo.zip", zip_bytes, "application/zip")},
+    )
+    assert created.status_code == 201
+    import_id = created.json()["id"]
+
+    async with session_factory() as session:
+        row = await session.get(ProjectImport, uuid.UUID(import_id))
+        assert row is not None
+        row.status = ImportStatus.failed
+        row.failure_code = "test_failure"
+        row.failure_message = "Simulated failure for retry test."
+        await session.commit()
+
+    retry = await client.post(
+        f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports/{import_id}/retry"
+    )
+    assert retry.status_code == 201
+    body = retry.json()
+    assert body["retried_from_import_id"] == import_id
+    assert body["retry_count"] == 1
+    assert body["id"] != import_id
+    assert temporal.start_workflow.await_count == 2
+
+    listed = await client.get(
+        f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports"
+    )
+    assert len(listed.json()) == 2
+
+
+@pytest.mark.asyncio
+async def test_github_public_import_without_pat(
+    client: AsyncClient, mock_temporal_and_s3, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    temporal, _store = mock_temporal_and_s3
+
+    async def fake_metadata(_settings, full_name: str) -> tuple[bool, bool]:
+        assert full_name == "octocat/Hello-World"
+        return True, False
+
+    monkeypatch.setattr(import_service, "_fetch_github_repo_metadata", fake_metadata)
+
+    email = unique_email("github-public")
+    await register(client, email)
+    workspace, project = await _workspace_and_project(client)
+
+    response = await client.post(
+        f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports/github",
+        json={"repository": "octocat/Hello-World"},
+    )
+    assert response.status_code == 201
+    assert response.json()["source_type"] == "github"
+    temporal.start_workflow.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_github_private_requires_connection(
+    client: AsyncClient, mock_temporal_and_s3, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _temporal, _store = mock_temporal_and_s3
+
+    async def fake_metadata(_settings, _full_name: str) -> tuple[bool, bool]:
+        return True, True
+
+    monkeypatch.setattr(import_service, "_fetch_github_repo_metadata", fake_metadata)
+
+    email = unique_email("github-private")
+    await register(client, email)
+    workspace, project = await _workspace_and_project(client)
+
+    response = await client.post(
+        f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/imports/github",
+        json={"repository": "acme/private-repo"},
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "github_not_connected"

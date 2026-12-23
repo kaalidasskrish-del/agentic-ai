@@ -63,6 +63,7 @@ Roles per workspace: `owner`, `admin`, `member`, `viewer`. All workspace-scoped 
 | POST | `/imports/github` | Import | GitHub repo import (`repository`, `branch`) |
 | GET | `/imports/{import_id}` | Member+ | Import status/progress |
 | POST | `/imports/{import_id}/cancel` | Import | Cancel in-flight import |
+| POST | `/imports/{import_id}/retry` | Import | Retry failed/cancelled import (new row + workflow) |
 | GET | `/imports/versions` | Member+ | List project versions |
 | GET | `/imports/versions/{version_id}` | Member+ | Version detail + discovery findings |
 

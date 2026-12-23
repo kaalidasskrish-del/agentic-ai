@@ -281,3 +281,89 @@ export const projectApi = {
       { method: "POST" },
     ),
 };
+
+export type AIProviderStatus = {
+  provider: string;
+  configured: boolean;
+  model: string;
+};
+
+export type AgentExecution = {
+  id: string;
+  workflow_run_id: string;
+  agent_id: string;
+  agent_version: string;
+  status: string;
+  provider_name: string | null;
+  model_name: string | null;
+  prompt_tokens: number | null;
+  completion_tokens: number | null;
+  estimated_cost_usd: string | null;
+  correlation_id: string;
+  retry_count: number;
+  error_code: string | null;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+};
+
+export type WorkflowRun = {
+  id: string;
+  workspace_id: string;
+  project_id: string;
+  project_version_id: string;
+  workflow_type: string;
+  status: string;
+  correlation_id: string;
+  temporal_workflow_id: string | null;
+  failure_code: string | null;
+  failure_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  agent_executions: AgentExecution[];
+};
+
+export type RequirementRecord = {
+  id: string;
+  stable_id: string;
+  category: string;
+  description: string;
+  priority: string;
+  source_reference: string;
+  confidence: string;
+  is_inferred: boolean;
+  acceptance_criteria: string[];
+  dependencies: string[];
+  ambiguities: string[];
+  validation_status: string;
+  workflow_run_id: string;
+  agent_execution_id: string;
+  created_at: string;
+};
+
+export const workflowApi = {
+  aiStatus: () => apiRequest<AIProviderStatus>("/api/v1/ai/status"),
+  listWorkflows: (workspaceId: string, projectId: string) =>
+    apiRequest<WorkflowRun[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/workflows`,
+    ),
+  analyzeRequirements: (
+    workspaceId: string,
+    projectId: string,
+    versionId: string,
+  ) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/requirements/analyze`,
+      { method: "POST" },
+    ),
+  listRequirements: (
+    workspaceId: string,
+    projectId: string,
+    versionId: string,
+  ) =>
+    apiRequest<RequirementRecord[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/requirements`,
+    ),
+};

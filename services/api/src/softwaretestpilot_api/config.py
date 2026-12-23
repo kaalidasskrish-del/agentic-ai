@@ -37,6 +37,6 @@ def get_settings() -> ApiSettings:
         raise RuntimeError(format_validation_error(exc)) from exc
 
 
-type Settings = ApiSettings
+Settings = ApiSettings
 
 __all__ = ["ApiSettings", "Settings", "get_settings"]

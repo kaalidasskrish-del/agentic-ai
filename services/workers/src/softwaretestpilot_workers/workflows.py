@@ -10,6 +10,9 @@ with workflow.unsafe.imports_passed_through():
         mark_import_failed,
         run_project_import,
     )
+    from softwaretestpilot_workers.activities.requirement_analysis import (
+        run_requirement_analysis,
+    )
 
 
 @dataclass(frozen=True)
@@ -60,3 +63,19 @@ class ProjectImportWorkflow:
                 start_to_close_timeout=timedelta(minutes=2),
             )
             raise
+
+
+@workflow.defn
+class RequirementAnalysisWorkflow:
+    @workflow.run
+    async def run(self, workflow_run_id: str) -> str:
+        try:
+            await workflow.execute_activity(
+                run_requirement_analysis,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=15),
+                retry_policy=RetryPolicy(maximum_attempts=2),
+            )
+            return "completed"
+        except Exception:
+            return "failed"

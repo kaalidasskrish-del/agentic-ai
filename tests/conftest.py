@@ -74,7 +74,8 @@ async def clean_tables(engine: AsyncEngine) -> AsyncIterator[None]:
     async with engine.begin() as connection:
         await connection.execute(
             text(
-                "TRUNCATE discovery_findings, technology_inventory_items, discovery_jobs, "
+                "TRUNCATE requirements, agent_executions, workflow_tasks, workflow_runs, "
+                "discovery_findings, technology_inventory_items, discovery_jobs, "
                 "import_artifacts, project_versions, project_imports, github_connections, "
                 "audit_events, projects, workspace_invitations, workspace_members, workspaces, "
                 "sessions, users RESTART IDENTITY CASCADE"

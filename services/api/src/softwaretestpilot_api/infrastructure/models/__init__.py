@@ -16,8 +16,15 @@ from softwaretestpilot_api.infrastructure.models.import_entities import (
     ProjectVersion,
     TechnologyInventoryItem,
 )
+from softwaretestpilot_api.infrastructure.models.requirement_entities import RequirementRecord
+from softwaretestpilot_api.infrastructure.models.workflow_entities import (
+    AgentExecution,
+    WorkflowRun,
+    WorkflowTask,
+)
 
 __all__ = [
+    "AgentExecution",
     "AuditEvent",
     "DiscoveryFinding",
     "DiscoveryJob",
@@ -26,10 +33,13 @@ __all__ = [
     "Project",
     "ProjectImport",
     "ProjectVersion",
+    "RequirementRecord",
     "Session",
     "TechnologyInventoryItem",
     "User",
     "Workspace",
     "WorkspaceInvitation",
     "WorkspaceMember",
+    "WorkflowRun",
+    "WorkflowTask",
 ]

@@ -128,9 +128,7 @@ async def create_zip_import(
     return import_row
 
 
-async def _fetch_github_repo_metadata(
-    settings: ApiSettings, full_name: str
-) -> tuple[bool, bool]:
+async def _fetch_github_repo_metadata(settings: ApiSettings, full_name: str) -> tuple[bool, bool]:
     """Return (exists, is_private). Unauthenticated GitHub API lookup."""
     async with httpx.AsyncClient(base_url=settings.github_api_base_url, timeout=20) as client:
         response = await client.get(f"/repos/{full_name}")

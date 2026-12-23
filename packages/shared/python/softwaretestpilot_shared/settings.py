@@ -4,6 +4,8 @@ from typing import Literal
 from pydantic import AnyHttpUrl, Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from softwaretestpilot_shared.ai.types import AIProviderConfig
+
 _ENV_NAMES = {
     "environment": "STP_ENVIRONMENT",
     "log_level": "STP_LOG_LEVEL",
@@ -41,6 +43,27 @@ class Settings(BaseSettings):
     s3_secret_access_key: SecretStr | None = None
     s3_bucket: str = "softwaretestpilot-artifacts"
     cors_origins: list[AnyHttpUrl] = [AnyHttpUrl("http://localhost:5173")]
+    ai_provider: Literal["none", "openai"] = "none"
+    openai_api_key: SecretStr | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-4o-mini"
+    ai_timeout_seconds: int = Field(default=120, ge=5, le=600)
+    ai_max_retries: int = Field(default=2, ge=0, le=5)
+    ai_usd_per_million_input_tokens: float = Field(default=0.15, ge=0)
+    ai_usd_per_million_output_tokens: float = Field(default=0.60, ge=0)
+
+    def ai_provider_config(self) -> AIProviderConfig:
+        key = self.openai_api_key.get_secret_value() if self.openai_api_key else None
+        return AIProviderConfig(
+            provider=self.ai_provider,
+            openai_api_key=key,
+            openai_base_url=self.openai_base_url,
+            openai_model=self.openai_model,
+            timeout_seconds=self.ai_timeout_seconds,
+            max_retries=self.ai_max_retries,
+            usd_per_million_input_tokens=self.ai_usd_per_million_input_tokens,
+            usd_per_million_output_tokens=self.ai_usd_per_million_output_tokens,
+        )
 
 
 def format_validation_error(exc: ValidationError) -> str:

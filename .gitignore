@@ -1,0 +1,60 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+*.log
+artifacts/
+softwaretestpilot.egg-info/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Generated artifacts and test reports
+artifacts/
+softwaretestpilot.egg-info/
+playwright-report/
+test-results/
+blob-report/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

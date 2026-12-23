@@ -1,0 +1,8 @@
+# Mounted into temporalio/auto-setup at /etc/temporal/config/dynamicconfig.
+# Source: Temporal docker-compose samples (development-sql.yaml).
+limit.maxIDLength:
+  - value: 255
+    constraints: {}
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true
+    constraints: {}

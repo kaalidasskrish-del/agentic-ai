@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "softwaretestpilot"
+version = "0.1.0"
+description = "SoftwareTestPilot platform services"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.14,<2",
+  "argon2-cffi>=23.1,<26",
+  "asyncpg>=0.30,<1",
+  "email-validator>=2.2,<3",
+  "cryptography>=44,<47",
+  "boto3>=1.35,<2",
+  "fastapi>=0.115,<1",
+  "python-multipart>=0.0.20,<1",
+  "httpx>=0.28,<1",
+  "pydantic-settings>=2.7,<3",
+  "sqlalchemy[asyncio]>=2.0.36,<3",
+  "temporalio>=1.8,<2",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.14,<2",
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.25,<1",
+  "pytest-cov>=6,<7",
+  "ruff>=0.9,<1",
+]
+
+[tool.setuptools.packages.find]
+where = [
+  "packages/shared/python",
+  "services/api/src",
+  "services/workers/src",
+]
+include = ["softwaretestpilot_*"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --strict-config -ra"
+asyncio_mode = "auto"
+pythonpath = ["packages/shared/python", "services/api/src", "services/workers/src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/shared/python", "services/api/src", "services/workers/src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"services/api/src/softwaretestpilot_api/api/**/*.py" = ["B008"]
+"services/api/migrations/**/*.py" = ["E501"]
+"services/workers/src/softwaretestpilot_workers/activities/**/*.py" = ["ASYNC221", "ASYNC240"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["packages/shared/python", "services/api/src", "services/workers/src"]
+packages = ["softwaretestpilot_shared", "softwaretestpilot_api", "softwaretestpilot_workers"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true

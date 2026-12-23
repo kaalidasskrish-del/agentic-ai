@@ -1,0 +1,20 @@
+{
+  "name": "softwaretestpilot",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @softwaretestpilot/web",
+    "build:web": "npm run build --workspace @softwaretestpilot/web",
+    "lint:web": "npm run lint --workspace @softwaretestpilot/web",
+    "typecheck:web": "npm run typecheck --workspace @softwaretestpilot/web",
+    "test:web": "npm run test --workspace @softwaretestpilot/web",
+    "test:e2e": "npm run test:e2e --workspace @softwaretestpilot/web",
+    "format:web": "npm run format --workspace @softwaretestpilot/web"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

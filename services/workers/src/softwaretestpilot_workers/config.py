@@ -1,0 +1,30 @@
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, ValidationError
+from pydantic_settings import SettingsConfigDict
+
+from softwaretestpilot_shared.settings import Settings as PlatformSettings
+from softwaretestpilot_shared.settings import format_validation_error
+
+
+class WorkerSettings(PlatformSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="STP_",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    session_secret: SecretStr = Field(min_length=32)
+    import_max_zip_bytes: int = Field(default=100 * 1024 * 1024, ge=1024)
+    import_max_zip_entries: int = Field(default=10_000, ge=1)
+    import_max_uncompressed_bytes: int = Field(default=500 * 1024 * 1024, ge=1024)
+    github_api_base_url: str = "https://api.github.com"
+
+
+@lru_cache
+def get_worker_settings() -> WorkerSettings:
+    try:
+        return WorkerSettings()
+    except ValidationError as exc:
+        raise RuntimeError(format_validation_error(exc)) from exc

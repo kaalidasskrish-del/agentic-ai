@@ -1,0 +1,9 @@
+{
+  "name": "sample-rest",
+  "dependencies": {
+    "express": "^4.19.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

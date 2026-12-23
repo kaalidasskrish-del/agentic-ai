@@ -29,3 +29,4 @@ class AgentExecutionStatus(enum.StrEnum):
 class WorkflowType(enum.StrEnum):
     requirement_analysis = "requirement_analysis"
     test_engineering = "test_engineering"
+    automation_generation = "automation_generation"

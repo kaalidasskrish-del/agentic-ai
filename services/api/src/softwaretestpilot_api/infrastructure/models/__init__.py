@@ -1,3 +1,9 @@
+from softwaretestpilot_api.infrastructure.models.automation_entities import (
+    AutomationArtifact,
+    AutomationProject,
+    AutomationValidationResult,
+    TestCaseScriptMapping,
+)
 from softwaretestpilot_api.infrastructure.models.entities import (
     AuditEvent,
     Project,
@@ -33,6 +39,9 @@ from softwaretestpilot_api.infrastructure.models.workflow_entities import (
 __all__ = [
     "AgentExecution",
     "AuditEvent",
+    "AutomationArtifact",
+    "AutomationProject",
+    "AutomationValidationResult",
     "DiscoveryFinding",
     "DiscoveryJob",
     "GitHubConnection",
@@ -44,6 +53,7 @@ __all__ = [
     "RequirementTestMapping",
     "Session",
     "TestCaseRecord",
+    "TestCaseScriptMapping",
     "TestDataset",
     "TestScenario",
     "TestSuite",

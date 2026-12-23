@@ -5,6 +5,11 @@ from temporalio import workflow
 from temporalio.common import RetryPolicy
 
 with workflow.unsafe.imports_passed_through():
+    from softwaretestpilot_workers.activities.automation_generation import (
+        approve_automation_review,
+        reject_automation_review,
+        run_automation_generation,
+    )
     from softwaretestpilot_workers.activities.project_import import (
         mark_import_cancelled,
         mark_import_failed,
@@ -141,6 +146,63 @@ class TestEngineeringWorkflow:
                 workflow_run_id,
                 start_to_close_timeout=timedelta(minutes=20),
                 retry_policy=policy,
+            )
+            return "completed"
+        except Exception:
+            return "failed"
+
+
+@workflow.defn
+class AutomationGenerationWorkflow:
+    def __init__(self) -> None:
+        self._approved = False
+        self._rejected = False
+        self._cancelled = False
+
+    @workflow.signal
+    def approve_automation(self) -> None:
+        self._approved = True
+
+    @workflow.signal
+    def reject_automation(self) -> None:
+        self._rejected = True
+
+    @workflow.signal
+    def cancel_workflow(self) -> None:
+        self._cancelled = True
+
+    @workflow.run
+    async def run(self, workflow_run_id: str) -> str:
+        policy = RetryPolicy(maximum_attempts=2)
+        try:
+            await workflow.execute_activity(
+                run_automation_generation,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=25),
+                retry_policy=policy,
+            )
+            if self._cancelled or self._rejected:
+                await workflow.execute_activity(
+                    reject_automation_review,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+                return "rejected"
+            await workflow.wait_condition(
+                lambda: self._approved or self._cancelled or self._rejected,
+                timeout=timedelta(days=7),
+            )
+            if self._cancelled or self._rejected:
+                await workflow.execute_activity(
+                    reject_automation_review,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+                return "rejected"
+            await workflow.execute_activity(
+                approve_automation_review,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=2),
             )
             return "completed"
         except Exception:

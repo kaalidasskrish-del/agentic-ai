@@ -60,11 +60,11 @@ AGENT_REGISTRY: dict[AgentId, AgentDefinition] = {
     ),
     AgentId.api_automation: AgentDefinition(
         agent_id=AgentId.api_automation,
-        name="API Automation Agent",
-        version="0.0.0",
-        responsibility="Planned — API test specifications.",
-        timeout_seconds=300,
-        max_retries=1,
+        name="Automation Generator Agent",
+        version="1.0.0",
+        responsibility="Generate validated Playwright and API automation from approved tests.",
+        timeout_seconds=900,
+        max_retries=2,
     ),
     AgentId.ui_automation: AgentDefinition(
         agent_id=AgentId.ui_automation,

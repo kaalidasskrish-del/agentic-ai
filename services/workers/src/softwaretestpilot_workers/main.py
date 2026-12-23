@@ -6,10 +6,13 @@ from temporalio.worker import Worker
 
 from softwaretestpilot_shared.logging import configure_logging
 from softwaretestpilot_workers.activities import (
+    approve_automation_review,
     approve_test_design_review,
     mark_import_cancelled,
     mark_import_failed,
     mark_test_design_pending_review,
+    reject_automation_review,
+    run_automation_generation,
     run_project_import,
     run_requirement_analysis,
     run_test_data,
@@ -17,6 +20,7 @@ from softwaretestpilot_workers.activities import (
 )
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.workflows import (
+    AutomationGenerationWorkflow,
     PlatformProbeWorkflow,
     ProjectImportWorkflow,
     RequirementAnalysisWorkflow,
@@ -40,6 +44,7 @@ async def run_worker() -> None:
             ProjectImportWorkflow,
             RequirementAnalysisWorkflow,
             TestEngineeringWorkflow,
+            AutomationGenerationWorkflow,
         ],
         activities=[
             run_project_import,
@@ -50,6 +55,9 @@ async def run_worker() -> None:
             mark_test_design_pending_review,
             approve_test_design_review,
             run_test_data,
+            run_automation_generation,
+            approve_automation_review,
+            reject_automation_review,
         ],
     )
     logger.info(

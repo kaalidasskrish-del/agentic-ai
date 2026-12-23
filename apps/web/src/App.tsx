@@ -13,6 +13,7 @@ import { ProjectDiscoveryPage } from "@/pages/project-discovery-page";
 import { ProjectImportHistoryPage } from "@/pages/project-import-history-page";
 import { ProjectImportPage } from "@/pages/project-import-page";
 import { ProjectRequirementsPage } from "@/pages/project-requirements-page";
+import { ProjectAutomationPage } from "@/pages/project-automation-page";
 import { ProjectTestsPage } from "@/pages/project-tests-page";
 import { ProjectsPage } from "@/pages/projects-page";
 import { RegisterPage } from "@/pages/register-page";
@@ -70,6 +71,10 @@ export default function App() {
               <Route
                 path="projects/:projectId/tests"
                 element={<ProjectTestsPage />}
+              />
+              <Route
+                path="projects/:projectId/automation"
+                element={<ProjectAutomationPage />}
               />
               <Route
                 path="projects/:projectId/history"

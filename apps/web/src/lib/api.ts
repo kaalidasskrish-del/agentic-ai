@@ -396,6 +396,65 @@ export type TestDatasetRecord = {
   test_case_id: string;
 };
 
+export type AutomationProject = {
+  id: string;
+  workflow_run_id: string;
+  strategy_summary: string | null;
+  target_frameworks: string[];
+  uncertainties: string[];
+  status: string;
+  created_at: string;
+};
+
+export type AutomationValidation = {
+  id: string;
+  passed: boolean;
+  errors: Record<string, unknown>[];
+  warnings: Record<string, unknown>[];
+  created_at: string;
+};
+
+export type AutomationArtifact = {
+  id: string;
+  path: string;
+  artifact_type: string;
+  language: string;
+  content: string;
+  version: number;
+  approval_status: string;
+  depends_on_paths: string[];
+  notes: string | null;
+  test_case_stable_ids: string[];
+  validations: AutomationValidation[];
+  created_at: string;
+};
+
+export const automationApi = {
+  generate: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/automation/generate`,
+      { method: "POST" },
+    ),
+  approve: (workspaceId: string, projectId: string, workflowRunId: string) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/workflows/${workflowRunId}/approve-automation`,
+      { method: "POST" },
+    ),
+  reject: (workspaceId: string, projectId: string, workflowRunId: string) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/workflows/${workflowRunId}/reject-automation`,
+      { method: "POST" },
+    ),
+  listProjects: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<AutomationProject[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/automation/projects`,
+    ),
+  listArtifacts: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<AutomationArtifact[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/automation/artifacts`,
+    ),
+};
+
 export const testEngineeringApi = {
   generate: (
     workspaceId: string,

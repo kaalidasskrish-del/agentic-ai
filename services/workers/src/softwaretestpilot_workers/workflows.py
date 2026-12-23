@@ -258,10 +258,13 @@ class TestExecutionWorkflow:
                     retry_policy=RetryPolicy(maximum_attempts=2),
                 )
                 if pipeline_id:
-                    await workflow.execute_activity(
-                        run_intelligence_pipeline,
+                    await workflow.execute_child_workflow(
+                        IntelligencePipelineWorkflow.run,
                         pipeline_id,
-                        start_to_close_timeout=timedelta(minutes=30),
+                        id=f"intelligence-pipeline-{pipeline_id}",
+                        task_queue=workflow.info().task_queue,
+                        execution_timeout=timedelta(minutes=45),
+                        run_timeout=timedelta(minutes=45),
                         retry_policy=RetryPolicy(maximum_attempts=2),
                     )
             return result

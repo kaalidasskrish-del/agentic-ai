@@ -1,0 +1,100 @@
+{
+  "steps": [
+    {
+      "name": "phase6_docker_regression",
+      "returncode": 0,
+      "stdout_tail": "[evidence] E:\\hello\\docs\\evidence\\phase6\\02_playwright_pass.json\n[evidence] E:\\hello\\docs\\evidence\\phase6\\03_playwright_fail.json\n[evidence] E:\\hello\\docs\\evidence\\phase6\\summary.json\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "phase6_execution",
+      "execution_run_id": "6802e532-54c2-4420-a908-822274b3a237",
+      "workflow_run_id": "ca229a2b-4f80-4e5f-87b9-df6b1545d10d",
+      "status": "failed",
+      "passed_count": 1,
+      "failed_count": 1
+    },
+    {
+      "name": "intelligence_pipeline",
+      "analysis_status": "completed",
+      "workflow_run_id": "7b6ef56b-f1c4-4487-8fee-a29a0d2845b7",
+      "quality_status": "completed",
+      "finding_count": 1,
+      "findings": [
+        {
+          "category": "timeout",
+          "confirmed": false,
+          "evidence_refs": [
+            {
+              "excerpt": null,
+              "silo_key": "workspaces/cb2147e3-0f31-4626-a530-c6ca2a099597/executions/6802e532-54c2-4420-a908-822274b3a237/tasks/d6aa75d7-c025-46b5-a1a8-372851dd9e1a/playwright-junit.xml",
+              "artifact_id": "183129ed-5523-4b76-956c-43c275c811cb",
+              "evidence_type": "pytest_report"
+            },
+            {
+              "excerpt": null,
+              "silo_key": "workspaces/cb2147e3-0f31-4626-a530-c6ca2a099597/executions/6802e532-54c2-4420-a908-822274b3a237/tasks/d6aa75d7-c025-46b5-a1a8-372851dd9e1a/playwright-fail.spec.log",
+              "artifact_id": "f1ac8fc0-d746-4539-b735-b6c74c982a85",
+              "evidence_type": "test_output"
+            },
+            {
+              "excerpt": null,
+              "silo_key": "workspaces/cb2147e3-0f31-4626-a530-c6ca2a099597/executions/6802e532-54c2-4420-a908-822274b3a237/tasks/d6aa75d7-c025-46b5-a1a8-372851dd9e1a/playwright-fail.spec.log",
+              "artifact_id": "abbe38bf-4ee3-490f-938d-991c2337646a",
+              "evidence_type": "browser_log"
+            },
+            {
+              "kind": "failure_message",
+              "excerpt": "\n  playwright/fail.spec.ts:3:5 \u203a intentional failure for verification \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Error: Timed out 5000ms waiting for expect(locator).toHaveText(expected)\n\n    Locator: locator('#status-badge')\n    Expected string: \"THIS TEXT IS WRONG\"\n    Received string: \"SYSTEM OK\"\n    Call log:\n      - expect.toHaveText with timeout 5000ms\n      - waiting for locator('#status-badge')\n        8 \u00d7 locator resolved to <h1 id=\"status-badge\">SYSTEM OK</h1>\n          - unexpected value \"SY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "metric_crosscheck",
+      "metrics": {
+        "requirement_test_mapping_coverage": {
+          "independent_value": null,
+          "api_value": null,
+          "match": true
+        },
+        "automation_coverage": {
+          "independent_value": null,
+          "api_value": null,
+          "match": true
+        },
+        "execution_pass_rate": {
+          "independent_value": 0.0,
+          "api_value": 0.0,
+          "match": true
+        },
+        "execution_fail_rate": {
+          "independent_value": 1.0,
+          "api_value": 1.0,
+          "match": true
+        },
+        "open_failure_findings": {
+          "independent_value": null,
+          "api_value": 1.0,
+          "match": false
+        }
+      }
+    },
+    {
+      "name": "idempotency_analyze",
+      "status_code": 200,
+      "finding_count_after": 1
+    },
+    {
+      "name": "rbac",
+      "status_code": 403
+    },
+    {
+      "name": "live_openai",
+      "configured": false,
+      "note": "NOT RUN in harness unless key present and provider openai"
+    }
+  ],
+  "ok": true
+}

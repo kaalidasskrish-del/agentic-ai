@@ -7,7 +7,7 @@
       "test_name": "playwright/pass.spec.ts::displays expected status badge",
       "nodeid": "playwright/pass.spec.ts::displays expected status badge",
       "status": "passed",
-      "duration_ms": 1261,
+      "duration_ms": 2259,
       "failure_message": null,
       "test_case_stable_id": "TC-PASS"
     }

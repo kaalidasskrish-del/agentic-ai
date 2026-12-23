@@ -1,0 +1,89 @@
+{
+  "run": {
+    "id": "d947340d-e193-4ba5-9063-f2450cda48e1",
+    "execution_run_id": "6802e532-54c2-4420-a908-822274b3a237",
+    "failure_analysis_run_id": "f2a07caf-48dd-4c09-ad4b-f1d4c6685413",
+    "correlation_id": "intel-bb5e74a9ccd4bb7dfd8a427b5765977f",
+    "status": "completed",
+    "reporting_period_start": "2026-11-23T10:42:34.391430Z",
+    "reporting_period_end": "2026-12-23T10:42:34.391430Z",
+    "overall_score": 0.6667,
+    "narrative_summary": "Quality assessment based on measured project and execution records.",
+    "started_at": "2026-12-23T10:42:34.091666Z",
+    "completed_at": "2026-12-23T10:42:34.562222Z",
+    "created_at": "2026-12-23T10:42:33.690012Z"
+  },
+  "metrics": [
+    {
+      "id": "464067a4-f90e-41a7-b247-7a36844f704b",
+      "metric_key": "automation_coverage",
+      "definition": "Share of test cases with approved automation artifacts.",
+      "calculation_method": "automation_artifact_count / test_case_count",
+      "reporting_period": "last_30_days",
+      "value_numeric": null,
+      "value_text": null,
+      "completeness": 0.0,
+      "metric_kind": "measured",
+      "explanation": "Denominator is zero; metric not computed."
+    },
+    {
+      "id": "1135723d-2e0a-4efc-8599-7fcea9a29635",
+      "metric_key": "execution_fail_rate",
+      "definition": "Failed execution runs divided by total runs in period.",
+      "calculation_method": "execution_failed / execution_total",
+      "reporting_period": "last_30_days",
+      "value_numeric": 1.0,
+      "value_text": "100.0%",
+      "completeness": 1.0,
+      "metric_kind": "measured",
+      "explanation": "1 failed of 1 runs."
+    },
+    {
+      "id": "35f25af0-b5a4-4a21-a1e1-dff4b6e0a8e2",
+      "metric_key": "execution_pass_rate",
+      "definition": "Passed execution runs divided by total runs in period.",
+      "calculation_method": "execution_passed / execution_total",
+      "reporting_period": "last_30_days",
+      "value_numeric": 0.0,
+      "value_text": "0.0%",
+      "completeness": 1.0,
+      "metric_kind": "measured",
+      "explanation": "0 passed of 1 runs."
+    },
+    {
+      "id": "a6b62926-83a2-43ce-8c12-a0de2a427f2f",
+      "metric_key": "open_failure_findings",
+      "definition": "Count of failure analysis findings in the reporting period.",
+      "calculation_method": "count(failure_findings)",
+      "reporting_period": "last_30_days",
+      "value_numeric": 1.0,
+      "value_text": "1",
+      "completeness": 1.0,
+      "metric_kind": "measured",
+      "explanation": "Sourced from persisted failure findings."
+    },
+    {
+      "id": "d2960d5e-a5eb-485f-b028-fd765bfcca86",
+      "metric_key": "requirement_test_mapping_coverage",
+      "definition": "Share of requirements with at least one linked test case.",
+      "calculation_method": "requirement_mapped_count / requirement_count",
+      "reporting_period": "last_30_days",
+      "value_numeric": null,
+      "value_text": null,
+      "completeness": 0.0,
+      "metric_kind": "measured",
+      "explanation": "Denominator is zero; metric not computed."
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "05ecd6e9-fb69-4b83-b59e-fc518cec1249",
+      "priority": "high",
+      "text": "Investigate failed execution runs and linked failure findings.",
+      "evidence_refs": [
+        "execution_run:6802e532-54c2-4420-a908-822274b3a237"
+      ],
+      "is_ai_generated": false
+    }
+  ]
+}

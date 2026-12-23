@@ -71,6 +71,18 @@ async def create_intelligence_pipeline_for_execution(
         select(FailureAnalysisRun).where(FailureAnalysisRun.execution_run_id == execution.id)
     )
     if existing is not None:
+        wf = await db.get(WorkflowRun, existing.workflow_run_id)
+        if (
+            wf is not None
+            and wf.temporal_workflow_id is None
+            and existing.status
+            in {IntelligenceRunStatus.pending, IntelligenceRunStatus.running}
+        ):
+            workflow_id, temporal_run_id = await start_intelligence_workflow(
+                temporal, settings, workflow_run_id=wf.id
+            )
+            wf.temporal_workflow_id = workflow_id
+            wf.temporal_run_id = temporal_run_id
         return existing
 
     correlation = secrets.token_hex(16)

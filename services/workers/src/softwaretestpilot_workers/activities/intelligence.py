@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import asdict
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from pydantic import ValidationError
 from sqlalchemy import delete, func, select
@@ -123,6 +125,68 @@ def _map_analysis_status(value: str) -> FindingAnalysisStatus:
         return FindingAnalysisStatus.completed
 
 
+def _structured_evidence_refs(
+    test: FailedTestContext | None,
+    summaries: list[str],
+) -> list[dict[str, str | None]]:
+    refs: list[dict[str, str | None]] = []
+    if test:
+        for item in test.evidence:
+            refs.append(
+                {
+                    "artifact_id": item.artifact_id,
+                    "silo_key": item.silo_key,
+                    "evidence_type": item.evidence_type,
+                    "excerpt": item.excerpt,
+                }
+            )
+        if test.failure_message:
+            refs.append({"kind": "failure_message", "excerpt": test.failure_message[:500]})
+    for label in summaries:
+        if not any(r.get("evidence_type") == label or r.get("kind") == label for r in refs):
+            refs.append({"kind": "analysis_summary", "label": label})
+    return refs
+
+
+def _merge_ai_failure_findings(
+    deterministic: list,
+    ai_findings: list,
+) -> list:
+    """Keep deterministic findings; enrich matching nodeids from AI when present."""
+    from softwaretestpilot_shared.agents.failure_analysis import FailureFindingItem
+
+    by_node = {f.test_result_nodeid: f for f in deterministic}
+    for ai_item in ai_findings:
+        if ai_item.test_result_nodeid not in by_node:
+            by_node[ai_item.test_result_nodeid] = ai_item
+            continue
+        base = by_node[ai_item.test_result_nodeid]
+        if ai_item.confidence_score > base.confidence_score:
+            by_node[ai_item.test_result_nodeid] = FailureFindingItem(
+                test_result_nodeid=base.test_result_nodeid,
+                failure_category=ai_item.failure_category,
+                severity=ai_item.severity,
+                root_cause_hypothesis=ai_item.root_cause_hypothesis,
+                confidence_score=ai_item.confidence_score,
+                explanation=ai_item.explanation,
+                recommended_action=ai_item.recommended_action,
+                analysis_status=ai_item.analysis_status,
+                evidence_summary=list({*base.evidence_summary, *ai_item.evidence_summary}),
+            )
+    return list(by_node.values())
+
+
+def _apply_ai_usage(execution: AgentExecution, result) -> None:
+    execution.status = AgentExecutionStatus.completed
+    execution.completed_at = datetime.now(UTC)
+    if result.usage:
+        execution.prompt_tokens = result.usage.prompt_tokens
+        execution.completion_tokens = result.usage.completion_tokens
+    execution.estimated_cost_usd = (
+        Decimal(str(result.estimated_cost_usd)) if result.estimated_cost_usd is not None else None
+    )
+
+
 @activity.defn
 async def provision_intelligence_pipeline(execution_workflow_run_id: str) -> str:
     """Create intelligence workflow + run records for a finished execution."""
@@ -140,6 +204,8 @@ async def provision_intelligence_pipeline(execution_workflow_run_id: str) -> str
             )
         )
         if existing is not None:
+            if existing.status == IntelligenceRunStatus.completed:
+                return str(existing.workflow_run_id)
             return str(existing.workflow_run_id)
 
         exec_wf = await session.get(WorkflowRun, ex_wid)
@@ -200,6 +266,8 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
         )
         if wf is None or analysis_run is None or quality_run is None:
             return "missing"
+        if analysis_run.status == IntelligenceRunStatus.completed:
+            return "completed"
 
         wf.status = WorkflowRunStatus.running
         wf.started_at = datetime.now(UTC)
@@ -325,6 +393,19 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                 failed_count=failed,
             )
             fa_output = build_failure_analysis(fa_input)
+            failed_by_nodeid = {t.nodeid or t.test_name: t for t in failed_tests}
+            failure_exec_row = await session.scalar(
+                select(AgentExecution)
+                .where(AgentExecution.workflow_run_id == wid)
+                .where(AgentExecution.agent_id == AgentId.failure_analysis.value)
+                .order_by(AgentExecution.created_at.desc())
+            )
+            quality_exec_row = await session.scalar(
+                select(AgentExecution)
+                .where(AgentExecution.workflow_run_id == wid)
+                .where(AgentExecution.agent_id == AgentId.quality_assessment.value)
+                .order_by(AgentExecution.created_at.desc())
+            )
 
             try:
                 provider = build_ai_provider(settings.ai_provider_config())
@@ -341,9 +422,19 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                     from softwaretestpilot_shared.agents.failure_analysis import FailureAnalysisOutput
 
                     ai_out = FailureAnalysisOutput.model_validate(ai_result.parsed_json)
-                    fa_output.findings = ai_out.findings or fa_output.findings
+                    fa_output.findings = _merge_ai_failure_findings(
+                        fa_output.findings, ai_out.findings
+                    )
+                if failure_exec_row:
+                    failure_exec_row.input_payload = fa_input.model_dump()
+                    failure_exec_row.output_payload = fa_output.model_dump()
+                    _apply_ai_usage(failure_exec_row, ai_result)
             except ProviderNotConfiguredError:
-                pass
+                if failure_exec_row:
+                    failure_exec_row.input_payload = fa_input.model_dump()
+                    failure_exec_row.output_payload = fa_output.model_dump()
+                    failure_exec_row.status = AgentExecutionStatus.completed
+                    failure_exec_row.completed_at = datetime.now(UTC)
 
             await session.execute(
                 delete(FailureFinding).where(
@@ -384,7 +475,10 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                         recommended_action=item.recommended_action,
                         analysis_status=_map_analysis_status(item.analysis_status),
                         duplicate_group_key=group_key,
-                        evidence_refs=item.evidence_summary,
+                        evidence_refs=_structured_evidence_refs(
+                            failed_by_nodeid.get(item.test_result_nodeid),
+                            item.evidence_summary,
+                        ),
                         is_confirmed_defect=confirmed,
                         metadata_json={"nodeid": item.test_result_nodeid},
                     )
@@ -484,7 +578,6 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
 
             narrative = "Quality assessment based on measured project and execution records."
             recommendations: list[QualityRecommendation] = []
-            ai_generated = False
 
             try:
                 provider = build_ai_provider(settings.ai_provider_config())
@@ -499,18 +592,26 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                 ai_result = await provider.complete_json(ai_req)
                 qa_out = QualityAssessmentOutput.model_validate(ai_result.parsed_json or {})
                 narrative = qa_out.narrative_summary
-                ai_generated = True
-                for rec in qa_out.recommendations:
+                for ai_rec in qa_out.recommendations:
                     recommendations.append(
                         QualityRecommendation(
                             quality_assessment_run_id=quality_run.id,
-                            priority=rec.priority,
-                            text=rec.text,
-                            evidence_refs=rec.evidence_refs,
+                            priority=ai_rec.priority,
+                            text=ai_rec.text,
+                            evidence_refs=ai_rec.evidence_refs,
                             is_ai_generated=True,
                         )
                     )
+                if quality_exec_row:
+                    quality_exec_row.input_payload = qa_input.model_dump()
+                    quality_exec_row.output_payload = qa_out.model_dump()
+                    _apply_ai_usage(quality_exec_row, ai_result)
             except (ProviderNotConfiguredError, ValidationError):
+                if quality_exec_row:
+                    quality_exec_row.input_payload = qa_input.model_dump()
+                    quality_exec_row.output_payload = {"narrative_summary": narrative}
+                    quality_exec_row.status = AgentExecutionStatus.completed
+                    quality_exec_row.completed_at = datetime.now(UTC)
                 if (exec_failed or 0) > 0:
                     recommendations.append(
                         QualityRecommendation(
@@ -545,14 +646,14 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                         value_text=metric.value_text,
                         completeness=metric.completeness,
                         metric_kind=MetricKind.measured,
-                        source_records=counts.__dict__,
+                        source_records=asdict(counts),
                         explanation=metric.explanation,
                     )
                 )
                 if metric.value_numeric is not None and metric.completeness > 0:
                     scored.append(metric.value_numeric)
-            for rec in recommendations:
-                session.add(rec)
+            for stored_rec in recommendations:
+                session.add(stored_rec)
 
             if scored:
                 quality_run.overall_score = round(sum(scored) / len(scored), 4)

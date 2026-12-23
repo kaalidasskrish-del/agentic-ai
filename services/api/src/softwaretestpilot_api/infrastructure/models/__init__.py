@@ -37,6 +37,14 @@ from softwaretestpilot_api.infrastructure.models.execution_entities import (
     ExecutionTask,
     ExecutionTestResult,
 )
+from softwaretestpilot_api.infrastructure.models.intelligence_entities import (
+    FailureAnalysisRun,
+    FailureFinding,
+    IntelligenceEvent,
+    QualityAssessmentRun,
+    QualityMetric,
+    QualityRecommendation,
+)
 from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     AgentExecution,
     WorkflowRun,
@@ -56,11 +64,17 @@ __all__ = [
     "ExecutionRun",
     "ExecutionTask",
     "ExecutionTestResult",
+    "FailureAnalysisRun",
+    "FailureFinding",
     "GitHubConnection",
+    "IntelligenceEvent",
     "ImportArtifact",
     "Project",
     "ProjectImport",
     "ProjectVersion",
+    "QualityAssessmentRun",
+    "QualityMetric",
+    "QualityRecommendation",
     "RequirementRecord",
     "RequirementTestMapping",
     "Session",

@@ -12,6 +12,7 @@ from softwaretestpilot_api.api.ai_routes import router as ai_router
 from softwaretestpilot_api.api.auth import router as auth_router
 from softwaretestpilot_api.api.automation_routes import router as automation_router
 from softwaretestpilot_api.api.execution_routes import router as execution_router
+from softwaretestpilot_api.api.intelligence_routes import router as intelligence_router
 from softwaretestpilot_api.api.github_routes import router as github_router
 from softwaretestpilot_api.api.health import router as health_router
 from softwaretestpilot_api.api.imports import router as imports_router
@@ -72,6 +73,7 @@ app.include_router(workflows_router, prefix="/api/v1")
 app.include_router(test_engineering_router, prefix="/api/v1")
 app.include_router(automation_router, prefix="/api/v1")
 app.include_router(execution_router, prefix="/api/v1")
+app.include_router(intelligence_router, prefix="/api/v1")
 
 
 def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:

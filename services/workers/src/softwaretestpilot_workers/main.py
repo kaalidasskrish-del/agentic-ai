@@ -8,21 +8,24 @@ from softwaretestpilot_shared.logging import configure_logging
 from softwaretestpilot_workers.activities import (
     approve_automation_review,
     approve_test_design_review,
+    mark_execution_cancelled,
     mark_import_cancelled,
     mark_import_failed,
     mark_test_design_pending_review,
+    provision_intelligence_pipeline,
     reject_automation_review,
     run_automation_generation,
+    run_intelligence_pipeline,
     run_project_import,
     run_requirement_analysis,
     run_test_data,
     run_test_design,
-    mark_execution_cancelled,
     run_test_execution,
 )
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.workflows import (
     AutomationGenerationWorkflow,
+    IntelligencePipelineWorkflow,
     PlatformProbeWorkflow,
     ProjectImportWorkflow,
     RequirementAnalysisWorkflow,
@@ -49,6 +52,7 @@ async def run_worker() -> None:
             TestEngineeringWorkflow,
             AutomationGenerationWorkflow,
             TestExecutionWorkflow,
+            IntelligencePipelineWorkflow,
         ],
         activities=[
             run_project_import,
@@ -64,6 +68,8 @@ async def run_worker() -> None:
             reject_automation_review,
             run_test_execution,
             mark_execution_cancelled,
+            provision_intelligence_pipeline,
+            run_intelligence_pipeline,
         ],
     )
     logger.info(

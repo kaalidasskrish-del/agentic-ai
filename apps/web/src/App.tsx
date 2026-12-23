@@ -15,6 +15,8 @@ import { ProjectImportPage } from "@/pages/project-import-page";
 import { ProjectRequirementsPage } from "@/pages/project-requirements-page";
 import { ProjectAutomationPage } from "@/pages/project-automation-page";
 import { ProjectExecutionsPage } from "@/pages/project-executions-page";
+import { ProjectFailureAnalysisPage } from "@/pages/project-failure-analysis-page";
+import { ProjectQualityPage } from "@/pages/project-quality-page";
 import { ProjectTestsPage } from "@/pages/project-tests-page";
 import { ProjectsPage } from "@/pages/projects-page";
 import { RegisterPage } from "@/pages/register-page";
@@ -80,6 +82,14 @@ export default function App() {
               <Route
                 path="projects/:projectId/executions"
                 element={<ProjectExecutionsPage />}
+              />
+              <Route
+                path="projects/:projectId/failure-analysis"
+                element={<ProjectFailureAnalysisPage />}
+              />
+              <Route
+                path="projects/:projectId/quality"
+                element={<ProjectQualityPage />}
               />
               <Route
                 path="projects/:projectId/history"

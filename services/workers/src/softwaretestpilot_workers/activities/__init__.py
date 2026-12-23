@@ -15,6 +15,10 @@ from softwaretestpilot_workers.activities.test_engineering import (
     run_test_data,
     run_test_design,
 )
+from softwaretestpilot_workers.activities.intelligence import (
+    provision_intelligence_pipeline,
+    run_intelligence_pipeline,
+)
 from softwaretestpilot_workers.activities.test_execution import (
     mark_execution_cancelled,
     run_test_execution,
@@ -34,4 +38,6 @@ __all__ = [
     "run_test_data",
     "run_test_design",
     "run_test_execution",
+    "provision_intelligence_pipeline",
+    "run_intelligence_pipeline",
 ]

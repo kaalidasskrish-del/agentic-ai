@@ -75,7 +75,9 @@ async def clean_tables(engine: AsyncEngine) -> AsyncIterator[None]:
     async with engine.begin() as connection:
         await connection.execute(
             text(
-                "TRUNCATE execution_artifacts, execution_events, test_results, execution_tasks, "
+                "TRUNCATE intelligence_events, quality_recommendations, quality_metrics, "
+                "quality_assessment_runs, failure_findings, failure_analysis_runs, "
+                "execution_artifacts, execution_events, test_results, execution_tasks, "
                 "execution_runs, test_case_script_mappings, automation_validation_results, "
                 "automation_artifacts, automation_projects, test_datasets, "
                 "requirement_test_mappings, test_cases, test_scenarios, "

@@ -31,3 +31,6 @@ class WorkflowType(enum.StrEnum):
     test_engineering = "test_engineering"
     automation_generation = "automation_generation"
     test_execution = "test_execution"
+    failure_analysis = "failure_analysis"
+    quality_intelligence = "quality_intelligence"
+    post_execution_intelligence = "post_execution_intelligence"

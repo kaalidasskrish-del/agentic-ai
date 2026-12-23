@@ -105,6 +105,16 @@ export function ProjectDetailPage() {
             </Link>
           </Button>
           <Button variant="outline" asChild>
+            <Link to={`/w/${workspaceId}/projects/${projectId}/failure-analysis`}>
+              Failure analysis
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to={`/w/${workspaceId}/projects/${projectId}/quality`}>
+              Quality intelligence
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
             <Link to={`/w/${workspaceId}/projects/${projectId}/history`}>
               Import history
             </Link>

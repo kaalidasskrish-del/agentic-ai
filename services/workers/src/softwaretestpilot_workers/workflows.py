@@ -24,6 +24,10 @@ with workflow.unsafe.imports_passed_through():
         run_test_data,
         run_test_design,
     )
+    from softwaretestpilot_workers.activities.intelligence import (
+        provision_intelligence_pipeline,
+        run_intelligence_pipeline,
+    )
     from softwaretestpilot_workers.activities.test_execution import (
         mark_execution_cancelled,
         run_test_execution,
@@ -246,6 +250,35 @@ class TestExecutionWorkflow:
                     start_to_close_timeout=timedelta(minutes=2),
                 )
                 return "cancelled"
+            if result in {"completed", "failed"}:
+                pipeline_id = await workflow.execute_activity(
+                    provision_intelligence_pipeline,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=5),
+                    retry_policy=RetryPolicy(maximum_attempts=2),
+                )
+                if pipeline_id:
+                    await workflow.execute_activity(
+                        run_intelligence_pipeline,
+                        pipeline_id,
+                        start_to_close_timeout=timedelta(minutes=30),
+                        retry_policy=RetryPolicy(maximum_attempts=2),
+                    )
             return result
+        except Exception:
+            return "failed"
+
+
+@workflow.defn
+class IntelligencePipelineWorkflow:
+    @workflow.run
+    async def run(self, workflow_run_id: str) -> str:
+        try:
+            return await workflow.execute_activity(
+                run_intelligence_pipeline,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=30),
+                retry_policy=RetryPolicy(maximum_attempts=2),
+            )
         except Exception:
             return "failed"

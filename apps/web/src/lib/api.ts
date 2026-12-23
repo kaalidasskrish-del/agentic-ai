@@ -489,6 +489,128 @@ export type ExecutionDetail = {
   }>;
 };
 
+export type FailureFindingRecord = {
+  id: string;
+  finding_stable_id: string;
+  failure_analysis_run_id: string;
+  execution_run_id: string;
+  test_case_stable_id: string | null;
+  test_name: string;
+  failure_category: string;
+  severity: string;
+  root_cause_hypothesis: string;
+  confidence_score: number;
+  explanation: string;
+  recommended_action: string;
+  analysis_status: string;
+  review_status: string;
+  evidence_refs: string[];
+  is_confirmed_defect: boolean;
+  created_at: string;
+};
+
+export type FailureAnalysisDetail = {
+  run: {
+    id: string;
+    execution_run_id: string;
+    status: string;
+    correlation_id: string;
+    created_at: string;
+  };
+  findings: FailureFindingRecord[];
+};
+
+export type QualityAssessmentDetail = {
+  run: {
+    id: string;
+    status: string;
+    overall_score: number | null;
+    narrative_summary: string | null;
+    reporting_period_start: string | null;
+    reporting_period_end: string | null;
+    created_at: string;
+  };
+  metrics: Array<{
+    id: string;
+    metric_key: string;
+    definition: string;
+    calculation_method: string;
+    reporting_period: string;
+    value_numeric: number | null;
+    value_text: string | null;
+    completeness: number;
+    metric_kind: string;
+    explanation: string;
+  }>;
+  recommendations: Array<{
+    id: string;
+    priority: string;
+    text: string;
+    evidence_refs: string[];
+    is_ai_generated: boolean;
+  }>;
+};
+
+export const intelligenceApi = {
+  listFailureAnalyses: (workspaceId: string, projectId: string) =>
+    apiRequest<
+      Array<{
+        id: string;
+        execution_run_id: string;
+        status: string;
+        created_at: string;
+      }>
+    >(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/failure-analyses`,
+    ),
+  getFailureAnalysis: (
+    workspaceId: string,
+    projectId: string,
+    failureAnalysisRunId: string,
+  ) =>
+    apiRequest<FailureAnalysisDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/failure-analyses/${failureAnalysisRunId}`,
+    ),
+  updateFindingReview: (
+    workspaceId: string,
+    projectId: string,
+    findingId: string,
+    review_status: string,
+  ) =>
+    apiRequest<FailureFindingRecord>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/failure-findings/${findingId}`,
+      { method: "PATCH", body: JSON.stringify({ review_status }) },
+    ),
+  listQualityAssessments: (workspaceId: string, projectId: string) =>
+    apiRequest<
+      Array<{
+        id: string;
+        status: string;
+        overall_score: number | null;
+        created_at: string;
+      }>
+    >(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/quality-assessments`,
+    ),
+  getQualityAssessment: (
+    workspaceId: string,
+    projectId: string,
+    qualityAssessmentRunId: string,
+  ) =>
+    apiRequest<QualityAssessmentDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/quality-assessments/${qualityAssessmentRunId}`,
+    ),
+  startAnalysis: (
+    workspaceId: string,
+    projectId: string,
+    execution_run_id: string,
+  ) =>
+    apiRequest<FailureAnalysisDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/intelligence/analyze`,
+      { method: "POST", body: JSON.stringify({ execution_run_id }) },
+    ),
+};
+
 export const executionApi = {
   list: (workspaceId: string, projectId: string) =>
     apiRequest<ExecutionRunRecord[]>(

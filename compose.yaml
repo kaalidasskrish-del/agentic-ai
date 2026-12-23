@@ -94,6 +94,17 @@ services:
         || aws --endpoint-url http://silo:9000 s3 mb "s3://$${SILO_BUCKET}"
     restart: "no"
 
+  execution-runner:
+    build:
+      context: .
+      dockerfile: services/execution-runner/Dockerfile
+    image: ${STP_EXECUTION_DOCKER_IMAGE:-softwaretestpilot/execution-runner:local}
+    profiles: ["execution"]
+    read_only: true
+    tmpfs:
+      - /tmp:exec,size=64m,mode=1777
+    user: "1000:1000"
+
 volumes:
   postgres-data:
   silo-data:

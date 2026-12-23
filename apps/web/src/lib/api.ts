@@ -429,6 +429,100 @@ export type AutomationArtifact = {
   created_at: string;
 };
 
+export type ExecutionRunRecord = {
+  id: string;
+  workflow_run_id: string;
+  automation_project_id: string;
+  project_version_id: string;
+  parent_execution_run_id: string | null;
+  correlation_id: string;
+  target_base_url: string;
+  environment_name: string;
+  status: string;
+  error_class: string | null;
+  failure_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  duration_ms: number | null;
+  runner_mode: string;
+  created_at: string;
+};
+
+export type ExecutionDetail = {
+  run: ExecutionRunRecord;
+  tasks: Array<{
+    id: string;
+    task_kind: string;
+    sequence: number;
+    artifact_path: string;
+    artifact_version: number;
+    automation_artifact_id: string;
+    status: string;
+    duration_ms: number | null;
+    failure_message: string | null;
+  }>;
+  results: Array<{
+    id: string;
+    execution_task_id: string;
+    test_case_stable_id: string | null;
+    test_name: string;
+    status: string;
+    duration_ms: number | null;
+    failure_message: string | null;
+    output_excerpt: string | null;
+  }>;
+  events: Array<{
+    id: string;
+    event_type: string;
+    message: string;
+    payload: Record<string, unknown>;
+    created_at: string;
+  }>;
+  artifacts: Array<{
+    id: string;
+    evidence_type: string;
+    silo_key: string;
+    content_type: string;
+    byte_size: number | null;
+    download_url: string | null;
+    test_result_id: string | null;
+  }>;
+};
+
+export const executionApi = {
+  list: (workspaceId: string, projectId: string) =>
+    apiRequest<ExecutionRunRecord[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions`,
+    ),
+  start: (
+    workspaceId: string,
+    projectId: string,
+    body: {
+      automation_project_id: string;
+      target_base_url: string;
+      environment_name?: string;
+    },
+  ) =>
+    apiRequest<ExecutionDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+  get: (workspaceId: string, projectId: string, executionRunId: string) =>
+    apiRequest<ExecutionDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions/${executionRunId}`,
+    ),
+  cancel: (workspaceId: string, projectId: string, executionRunId: string) =>
+    apiRequest<ExecutionRunRecord>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions/${executionRunId}/cancel`,
+      { method: "POST" },
+    ),
+  rerun: (workspaceId: string, projectId: string, executionRunId: string) =>
+    apiRequest<ExecutionDetail>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/executions/${executionRunId}/rerun`,
+      { method: "POST" },
+    ),
+};
+
 export const automationApi = {
   generate: (workspaceId: string, projectId: string, versionId: string) =>
     apiRequest<WorkflowRun>(

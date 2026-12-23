@@ -17,6 +17,8 @@ from softwaretestpilot_workers.activities import (
     run_requirement_analysis,
     run_test_data,
     run_test_design,
+    mark_execution_cancelled,
+    run_test_execution,
 )
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.workflows import (
@@ -25,6 +27,7 @@ from softwaretestpilot_workers.workflows import (
     ProjectImportWorkflow,
     RequirementAnalysisWorkflow,
     TestEngineeringWorkflow,
+    TestExecutionWorkflow,
 )
 
 
@@ -45,6 +48,7 @@ async def run_worker() -> None:
             RequirementAnalysisWorkflow,
             TestEngineeringWorkflow,
             AutomationGenerationWorkflow,
+            TestExecutionWorkflow,
         ],
         activities=[
             run_project_import,
@@ -58,6 +62,8 @@ async def run_worker() -> None:
             run_automation_generation,
             approve_automation_review,
             reject_automation_review,
+            run_test_execution,
+            mark_execution_cancelled,
         ],
     )
     logger.info(

@@ -24,6 +24,10 @@ with workflow.unsafe.imports_passed_through():
         run_test_data,
         run_test_design,
     )
+    from softwaretestpilot_workers.activities.test_execution import (
+        mark_execution_cancelled,
+        run_test_execution,
+    )
 
 
 @dataclass(frozen=True)
@@ -205,5 +209,43 @@ class AutomationGenerationWorkflow:
                 start_to_close_timeout=timedelta(minutes=2),
             )
             return "completed"
+        except Exception:
+            return "failed"
+
+
+@workflow.defn
+class TestExecutionWorkflow:
+    def __init__(self) -> None:
+        self._cancel_requested = False
+
+    @workflow.signal
+    def cancel_execution(self) -> None:
+        self._cancel_requested = True
+
+    @workflow.run
+    async def run(self, workflow_run_id: str) -> str:
+        if self._cancel_requested:
+            await workflow.execute_activity(
+                mark_execution_cancelled,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=2),
+            )
+            return "cancelled"
+        try:
+            result = await workflow.execute_activity(
+                run_test_execution,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=45),
+                heartbeat_timeout=timedelta(minutes=5),
+                retry_policy=RetryPolicy(maximum_attempts=2),
+            )
+            if self._cancel_requested:
+                await workflow.execute_activity(
+                    mark_execution_cancelled,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+                return "cancelled"
+            return result
         except Exception:
             return "failed"

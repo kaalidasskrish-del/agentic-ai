@@ -37,6 +37,7 @@ where = [
   "packages/shared/python",
   "services/api/src",
   "services/workers/src",
+  "services/execution-runner/src",
 ]
 include = ["softwaretestpilot_*"]
 

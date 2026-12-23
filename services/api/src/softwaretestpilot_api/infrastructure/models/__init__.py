@@ -30,6 +30,13 @@ from softwaretestpilot_api.infrastructure.models.test_entities import (
     TestScenario,
     TestSuite,
 )
+from softwaretestpilot_api.infrastructure.models.execution_entities import (
+    ExecutionArtifact,
+    ExecutionEvent,
+    ExecutionRun,
+    ExecutionTask,
+    ExecutionTestResult,
+)
 from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     AgentExecution,
     WorkflowRun,
@@ -44,6 +51,11 @@ __all__ = [
     "AutomationValidationResult",
     "DiscoveryFinding",
     "DiscoveryJob",
+    "ExecutionArtifact",
+    "ExecutionEvent",
+    "ExecutionRun",
+    "ExecutionTask",
+    "ExecutionTestResult",
     "GitHubConnection",
     "ImportArtifact",
     "Project",

@@ -22,6 +22,7 @@ os.environ.setdefault(
     "postgresql+asyncpg://softwaretestpilot:change-me@localhost:5433/softwaretestpilot",
 )
 os.environ.setdefault("STP_ENVIRONMENT", "test")
+os.environ.setdefault("STP_EXECUTION_RUNNER_MODE", "subprocess")
 os.environ.setdefault(
     "STP_SESSION_SECRET",
     "test-session-secret-with-sufficient-length-32",
@@ -74,7 +75,8 @@ async def clean_tables(engine: AsyncEngine) -> AsyncIterator[None]:
     async with engine.begin() as connection:
         await connection.execute(
             text(
-                "TRUNCATE test_case_script_mappings, automation_validation_results, "
+                "TRUNCATE execution_artifacts, execution_events, test_results, execution_tasks, "
+                "execution_runs, test_case_script_mappings, automation_validation_results, "
                 "automation_artifacts, automation_projects, test_datasets, "
                 "requirement_test_mappings, test_cases, test_scenarios, "
                 "test_suites, requirements, agent_executions, workflow_tasks, workflow_runs, "

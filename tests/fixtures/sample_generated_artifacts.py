@@ -6,11 +6,16 @@ test('health page loads', async ({ page }) => {
 });
 """
 
-SAMPLE_PYTEST_API = """import httpx
+SAMPLE_PYTEST_API = """import os
+
+import httpx
+
 
 def test_health_endpoint():
-    response = httpx.get("http://localhost:8000/health")
+    base = os.environ["STP_TARGET_BASE_URL"].rstrip("/")
+    response = httpx.get(f"{base}/health", timeout=10.0)
     assert response.status_code == 200
+    assert response.json()["status"] == "ok"
 """
 
 SAMPLE_AUTOMATION_OUTPUT = {

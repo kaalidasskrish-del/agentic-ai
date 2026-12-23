@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     ai_max_retries: int = Field(default=2, ge=0, le=5)
     ai_usd_per_million_input_tokens: float = Field(default=0.15, ge=0)
     ai_usd_per_million_output_tokens: float = Field(default=0.60, ge=0)
+    execution_runner_mode: Literal["docker", "subprocess"] = "docker"
+    execution_docker_image: str = "softwaretestpilot/execution-runner:local"
+    execution_timeout_seconds: int = Field(default=600, ge=30, le=3600)
+    execution_memory_mb: int = Field(default=512, ge=128, le=8192)
+    execution_cpu_limit: float = Field(default=1.0, ge=0.1, le=8.0)
+    execution_network_allowlist: list[str] = Field(default_factory=list)
 
     def ai_provider_config(self) -> AIProviderConfig:
         key = self.openai_api_key.get_secret_value() if self.openai_api_key else None

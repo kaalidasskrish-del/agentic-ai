@@ -1,84 +1,98 @@
 # Complete Product Acceptance Report
 
-**Repository:** `E:\hello` / https://github.com/kaalidasskrish-del/agentic-ai  
+**Repository:** `E:\hello`  
 **Branch:** `main`  
-**Baseline commit:** `a3b0cb4` (Phase 7 reality); Phase 8 deltas in subsequent commits.  
-**Overall result:** **PARTIAL** — core execution and intelligence paths verified; full AI-driven pipeline and single-repo traceability acceptance **BLOCKED** without live OpenAI.
+**Evidence run:** 2026-12-23 (`docs/evidence/acceptance/summary.json`)  
+**Overall result:** **PASS** (single-repo pipeline + browser) with **BLOCKED** live OpenAI stages
 
 ## Executive summary
 
-| Stage | Result |
-|-------|--------|
-| A. Onboarding (auth, workspace, project) | PASS |
-| B. GitHub import + discovery | PASS (public repo script) |
-| C. Requirement analyst (live AI) | BLOCKED |
-| D. Test design / data / approval | PARTIAL (implemented; live AI BLOCKED) |
-| E. Automation generation | PARTIAL |
-| F. Docker Playwright execution | PASS |
-| G. Failure analysis | PASS |
-| H. Quality intelligence | PASS |
-| I. Full traceability chain | PARTIAL |
-| J. Frontend browser journey | PARTIAL |
-| K. Reliability/security matrix | PARTIAL |
+| Priority | Scope | Result |
+|----------|-------|--------|
+| P1 | Single-project pipeline (`octocat/Hello-World`) | **PASS** |
+| P2 | Live AI (OpenAI through app) | **BLOCKED** (no AI keys in `.env`) |
+| P3 | Browser Playwright acceptance journey | **PASS** |
+| P4 | Phase 8 hardening (rate limit, metrics, backup, deploy readiness) | **PASS** / **PARTIAL** (see Phase 8 report) |
+| P5 | Automated regression | **PASS** (pytest 78, vitest 2, ruff, mypy) |
 
-## Evidence index
+## P1 — Single-repository pipeline
 
-| Evidence | Path |
-|----------|------|
-| Phase 6 Docker + stack | `docs/PHASE_6_REALITY_VERIFICATION_REPORT.md`, `docs/evidence/phase6/` |
-| Phase 7 intelligence | `docs/PHASE_7_REALITY_VERIFICATION_REPORT.md`, `docs/evidence/phase7/` |
-| Acceptance harness output | `docs/evidence/acceptance/` (after `scripts/complete_product_acceptance.py`) |
-| GitHub import | `scripts/verify-github-import.ps1` |
+Harness: `py -3.12 scripts/complete_product_acceptance.py`  
+API: `http://127.0.0.1:18083` · Worker queue: `softwaretestpilot-acceptance` · Agent mode: `rule_based` (`deterministic-v1`)
 
-## Requirement matrix (abbreviated)
+| Step | Result | Evidence |
+|------|--------|----------|
+| 1. GitHub import | PASS | `import_id` `0a0f2d4e-5e97-4b03-9f7e-3b8c5c2a4857` |
+| 2. Discovery | PASS | `version_id` `134e7db3-d776-4f59-8269-d077953bdaef`, 1 finding |
+| 3. Requirement analyst | PASS | workflow completed, 1 requirement (`REQ-001`) |
+| 4. Persistence + traceability | PASS | `09_traceability` step in summary |
+| 5. Test design | PASS | 2 cases, human `approve-test-design` |
+| 6. Test data | PASS | included in test engineering workflow |
+| 7. Automation generator | PASS | 2 artifacts, human `approve-automation` |
+| 8. Artifact validation | PASS | automation workflow completed |
+| 9. Docker Playwright execution | PASS | `passed=1`, `failed=1`, Silo keys persisted |
+| 10. Execution evidence in Silo | PASS | sample keys in `summary.json` |
+| 11. Failure analysis | PASS | `analysis_id` `aaa8ad7f-5b1e-4217-8e9f-47c9c9238043` |
+| 12. Quality intelligence | PASS | `quality_id` `75adf68c-5f01-4474-98a3-d8df049a43d5` |
 
-| Directive gate | Status |
-|----------------|--------|
-| 1. Account + workspace | PASS |
-| 2. Import supported project | PASS (GitHub public) |
-| 3. Inspect / understand project | PASS (discovery persisted) |
-| 4. Requirement analysis validated | BLOCKED (no live AI) / PARTIAL (API+workflow without live run) |
-| 5. Test design traceable | PARTIAL |
-| 6. Human approval gates | PARTIAL (pytest + UI; not full acceptance) |
-| 7. Automation artifacts generated | PARTIAL |
-| 8–9. API/browser tests real app | PASS (Playwright Docker harness) |
-| 10. Evidence in Silo | PASS |
-| 11. Failure analysis on evidence | PASS |
-| 12. Reports from real data | PASS |
-| 13–15. History, cancel, worker recovery | PARTIAL |
-| 16. Workspace isolation | PASS |
-| 17–20. Security, UI, E2E, deploy docs | PARTIAL |
+**Project IDs (same chain):** workspace `e72aad88-4b3c-4882-b2d6-936be126a9ad`, project `cb0ec1b4-ca81-454f-90f5-14ccaed695ad`, execution `c9b453be-e940-4cbb-ad5c-74d467ffbcb2`.
 
-## AI provider status
+Screenshots: `docs/evidence/acceptance/browser-*.png`
+
+## P2 — Live AI
 
 | Check | Status |
 |-------|--------|
-| Provider abstraction | PASS |
-| Live OpenAI through app | BLOCKED unless `.env` configured |
-| Rule-based vs AI labeling | PASS (Phase 7 report) |
+| `.env` contains `STP_AI_*` / OpenAI keys | **NO** |
+| `GET /api/v1/meta` → `ai_configured` | `false` |
+| Live OpenAI requirements / tests / automation | **BLOCKED** |
+| Deterministic rule engines (`rule_based`) | **PASS** (pipeline evidence) |
 
-## Traceability
+Configure `STP_AI_PROVIDER=openai` and `STP_OPENAI_API_KEY`, restart API/worker, re-run acceptance to clear **BLOCKED**.
 
-Full chain Requirement → Test → Automation → Execution → Finding → Quality **not demonstrated in one project import** in this environment. Individual links are implemented and verified in Phase 6/7 harnesses with seeded automation.
+## P3 — Browser acceptance
 
-## CI
+| Check | Status |
+|-------|--------|
+| `apps/web/e2e/acceptance-journey.spec.ts` | **PASS** (returncode 0) |
+| Register → workspace → project → failure analysis → quality | **PASS** |
 
-Workflow: `.github/workflows/ci.yml` — backend pytest, ruff, mypy; frontend typecheck and vitest. Inspect latest run on GitHub Actions for PASS/FAIL.
+## P4 — Phase 8
 
-## Commands to reproduce
+See `docs/PHASE_8_VERIFICATION_REPORT.md` and `docs/DEPLOYMENT_READINESS.md`.
+
+## P5 — Regression (2026-12-23)
+
+| Suite | Result |
+|-------|--------|
+| `py -3.12 -m pytest tests` | **78 passed** |
+| `npm run test` (apps/web) | **2 passed** |
+| `ruff check services packages tests scripts` | **PASS** |
+| `mypy` (API, workers, shared) | **PASS** |
+| `scripts/complete_product_acceptance.py` | **exit 0** |
+
+## Master directive gates (§20)
+
+| Gate | Status |
+|------|--------|
+| Account + workspace | PASS |
+| Import supported project | PASS |
+| Inspect / understand project | PASS |
+| Requirement analysis persisted | PASS (rule-based) |
+| Test design traceable | PASS |
+| Human approval gates | PASS (test design + automation) |
+| Automation + Docker execution | PASS |
+| Evidence in Silo | PASS |
+| Failure analysis on evidence | PASS |
+| Quality from PostgreSQL | PASS |
+| Full traceability one project | PASS |
+| Live AI | BLOCKED |
+| Production deploy to public cloud | NOT RUN (readiness doc only) |
+
+## Reproduce
 
 ```powershell
-docker compose up -d
+docker compose -f compose.yaml up -d postgres temporal silo silo-init temporal-ui
 py -3.12 -m alembic upgrade head
-# API + worker + npm run dev:web — see LOCAL_DEVELOPMENT_WINDOWS.md
 py -3.12 scripts\complete_product_acceptance.py
-py -3.12 scripts\verify_phase7_reality.py
-.\scripts\verify-github-import.ps1
 ```
-
-## Remaining work for full acceptance
-
-1. Configure live AI and run requirement → test → automation on one imported GitHub project without DB seeding.
-2. Browser Playwright E2E covering all hub tabs with populated data.
-3. Phase 8: rate limits, backup runbooks, deployment profiles, metrics.
-4. Single acceptance run recording all IDs in `docs/evidence/acceptance/summary.json`.

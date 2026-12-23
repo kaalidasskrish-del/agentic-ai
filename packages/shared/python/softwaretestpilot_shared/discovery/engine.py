@@ -159,6 +159,53 @@ def _infer_structure(root: Path, findings: list[DiscoveryRecord]) -> None:
             )
         )
 
+    if findings:
+        return
+
+    readme = next(
+        (
+            path
+            for path in root.iterdir()
+            if path.is_file() and path.name.lower().startswith("readme")
+        ),
+        None,
+    )
+    if readme is not None:
+        rel = _rel(root, readme)
+        findings.append(
+            DiscoveryRecord(
+                category="structure",
+                finding_key="readme",
+                title="README present",
+                value=rel,
+                source_file=rel,
+                evidence=_read_text(readme)[:500] or None,
+                confidence="detected",
+                detection_method="file_scan",
+            )
+        )
+        return
+
+    files = [
+        path
+        for path in root.rglob("*")
+        if path.is_file() and not any(part in SKIP_DIRS for part in path.parts)
+    ]
+    if files:
+        sample = ", ".join(_rel(root, path) for path in files[:10])
+        findings.append(
+            DiscoveryRecord(
+                category="structure",
+                finding_key="file_inventory",
+                title="Repository file inventory",
+                value=f"{len(files)} files",
+                source_file=_rel(root, files[0]),
+                evidence=sample,
+                confidence="detected",
+                detection_method="file_inventory",
+            )
+        )
+
 
 def _read_text(path: Path) -> str:
     if path.stat().st_size > MAX_FILE_BYTES:

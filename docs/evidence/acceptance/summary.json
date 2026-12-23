@@ -1,0 +1,102 @@
+{
+  "repository": "E:\\hello",
+  "api_base": "http://127.0.0.1:18083",
+  "github_repo": "octocat/Hello-World",
+  "steps": [
+    {
+      "status": "completed",
+      "import_id": "0a0f2d4e-5e97-4b03-9f7e-3b8c5c2a4857",
+      "version_id": "134e7db3-d776-4f59-8269-d077953bdaef",
+      "name": "github_import"
+    },
+    {
+      "finding_count": 1,
+      "name": "discovery"
+    },
+    {
+      "workflow_status": "completed",
+      "requirement_count": 1,
+      "mode": "rule_based",
+      "name": "requirement_analyst"
+    },
+    {
+      "workflow_status": "completed",
+      "test_case_count": 2,
+      "name": "test_engineering"
+    },
+    {
+      "workflow_status": "completed",
+      "automation_project_id": "2e73a518-e0f7-453b-a80f-c2c1835b2510",
+      "artifact_count": 2,
+      "name": "automation"
+    },
+    {
+      "execution_run_id": "c9b453be-e940-4cbb-ad5c-74d467ffbcb2",
+      "status": "failed",
+      "passed": 1,
+      "failed": 1,
+      "silo_keys_sample": [
+        "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-junit.xml",
+        "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-pass.spec.log",
+        "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-pass.spec.log",
+        "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-junit.xml",
+        "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-pass.spec.log"
+      ],
+      "name": "execution"
+    },
+    {
+      "analysis_id": "aaa8ad7f-5b1e-4217-8e9f-47c9c9238043",
+      "finding_count": 1,
+      "quality_id": "75adf68c-5f01-4474-98a3-d8df049a43d5",
+      "name": "intelligence"
+    },
+    {
+      "project_version_id": "134e7db3-d776-4f59-8269-d077953bdaef",
+      "requirement_id": "09dc867d-8eb4-40f7-918e-e048c64b0f42",
+      "requirement_stable_id": "REQ-001",
+      "requirement_source": "README",
+      "discovery_finding_id": "52b58adf-c31b-409a-b670-ba3c362498a0",
+      "requirement_test_mapping": {
+        "requirement_id": "3c62a091-45cb-4806-afee-bde672b9e2ab",
+        "test_case_id": "7d714cf4-e946-48e1-81a1-10331621d41f"
+      },
+      "test_case_id": "55a22baf-63b8-4b48-9692-15ceb5245cae",
+      "test_case_stable_id": "TC-001A",
+      "automation_artifact_id": "6310507d-7e7e-46f8-b095-f7876195c5ab",
+      "artifact_path": "playwright/tc_001b.spec.ts",
+      "execution_run_id": "c9b453be-e940-4cbb-ad5c-74d467ffbcb2",
+      "execution_workflow_run_id": "c0dda7d8-6019-4662-9485-08e0a075f204",
+      "failure_finding_id": "e52ccf1c-e76d-492a-905c-769b1ab88c26",
+      "evidence_refs_sample": [
+        {
+          "excerpt": null,
+          "silo_key": "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-junit.xml",
+          "artifact_id": "8b537194-5dc1-4898-bbd0-917c4c606140",
+          "evidence_type": "pytest_report"
+        },
+        {
+          "excerpt": null,
+          "silo_key": "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-pass.spec.log",
+          "artifact_id": "35b1364f-16ba-4045-afac-55b6a64a37ee",
+          "evidence_type": "test_output"
+        }
+      ],
+      "name": "traceability"
+    },
+    {
+      "returncode": 0,
+      "stdout_tail": "\n> @softwaretestpilot/web@0.1.0 test:e2e\n> playwright test --grep acceptance journey e2e/acceptance-journey.spec.ts\n\n\nRunning 1 test using 1 worker\n\n  ok 1 [chromium] \u00e2\u20ac\u00ba e2e\\acceptance-journey.spec.ts:6:3 \u00e2\u20ac\u00ba acceptance journey \u00e2\u20ac\u00ba registers, creates workspace and project, opens intelligence pages (4.7s)\n\n  1 passed (7.7s)\n",
+      "stderr_tail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown user config \"python\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown user config \"msbuild_path\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n(node:25912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "name": "browser_playwright"
+    }
+  ],
+  "target_url": "http://127.0.0.1:58576",
+  "ai_configured": false,
+  "agent_mode": "rule_based",
+  "workspace_id": "e72aad88-4b3c-4882-b2d6-936be126a9ad",
+  "project_id": "cb0ec1b4-ca81-454f-90f5-14ccaed695ad",
+  "ok": true,
+  "live_ai": false,
+  "browser_ok": true,
+  "acceptance_ok": true
+}

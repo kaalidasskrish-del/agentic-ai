@@ -115,7 +115,7 @@ async def test_ai_status_unconfigured(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_analyze_requires_ai_provider(
+async def test_analyze_starts_workflow_without_live_ai(
     client: AsyncClient,
     session_factory: async_sessionmaker[AsyncSession],
     mock_temporal: MagicMock,
@@ -130,9 +130,8 @@ async def test_analyze_requires_ai_provider(
     response = await client.post(
         f"/api/v1/workspaces/{workspace['id']}/projects/{project['id']}/versions/{version_id}/requirements/analyze",
     )
-    assert response.status_code == 503
-    assert response.json()["error"]["code"] == "ai_not_configured"
-    mock_temporal.start_workflow.assert_not_called()
+    assert response.status_code == 200
+    mock_temporal.start_workflow.assert_called_once()
 
 
 @pytest.mark.asyncio

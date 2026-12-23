@@ -27,6 +27,7 @@ class ApiSettings(PlatformSettings):
     import_max_zip_entries: int = Field(default=10_000, ge=1)
     import_max_uncompressed_bytes: int = Field(default=500 * 1024 * 1024, ge=1024)
     github_api_base_url: str = "https://api.github.com"
+    auth_rate_limit_per_minute: int = Field(default=120, ge=10, le=10_000)
 
 
 @lru_cache

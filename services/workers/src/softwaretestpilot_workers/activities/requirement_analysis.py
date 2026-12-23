@@ -34,8 +34,13 @@ from softwaretestpilot_shared.agents.requirement_analyst import (
     RequirementAnalystInput,
     RequirementAnalystOutput,
 )
+from softwaretestpilot_shared.agents.rule_engines import build_rule_requirements
 from softwaretestpilot_shared.ai import build_ai_provider
-from softwaretestpilot_shared.ai.types import AIProviderError, StructuredCompletionRequest
+from softwaretestpilot_shared.ai.types import (
+    AIProviderError,
+    ProviderNotConfiguredError,
+    StructuredCompletionRequest,
+)
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.db import get_session_factory
 
@@ -165,25 +170,30 @@ async def run_requirement_analysis(workflow_run_id: str) -> None:
             correlation_id = run.correlation_id
             await session.commit()
 
-        provider = build_ai_provider(settings.ai_provider_config())
-        request = StructuredCompletionRequest(
-            system_prompt=_SYSTEM_PROMPT,
-            user_prompt=analyst_input.model_dump_json(indent=2),
-            json_schema_hint=REQUIREMENT_ANALYST_JSON_SCHEMA_HINT,
-            correlation_id=correlation_id,
-            timeout_seconds=settings.ai_timeout_seconds,
-            max_retries=settings.ai_max_retries,
-        )
-        result = await provider.complete_json(request)
-
+        rule_based = False
+        result = None
         try:
-            output = RequirementAnalystOutput.model_validate(result.parsed_json or {})
-        except ValidationError as exc:
-            raise AIProviderError(
-                "agent_output_invalid",
-                f"Requirement Analyst output failed schema validation: {exc}",
-                retryable=False,
-            ) from exc
+            provider = build_ai_provider(settings.ai_provider_config())
+            request = StructuredCompletionRequest(
+                system_prompt=_SYSTEM_PROMPT,
+                user_prompt=analyst_input.model_dump_json(indent=2),
+                json_schema_hint=REQUIREMENT_ANALYST_JSON_SCHEMA_HINT,
+                correlation_id=correlation_id,
+                timeout_seconds=settings.ai_timeout_seconds,
+                max_retries=settings.ai_max_retries,
+            )
+            result = await provider.complete_json(request)
+            try:
+                output = RequirementAnalystOutput.model_validate(result.parsed_json or {})
+            except ValidationError as exc:
+                raise AIProviderError(
+                    "agent_output_invalid",
+                    f"Requirement Analyst output failed schema validation: {exc}",
+                    retryable=False,
+                ) from exc
+        except ProviderNotConfiguredError:
+            rule_based = True
+            output = build_rule_requirements(analyst_input)
 
         async with factory() as session:
             run = await session.get(WorkflowRun, uuid.UUID(workflow_run_id))
@@ -219,17 +229,21 @@ async def run_requirement_analysis(workflow_run_id: str) -> None:
 
             execution.status = AgentExecutionStatus.completed
             execution.output_payload = output.model_dump()
-            execution.provider_name = result.provider_name
-            execution.model_name = result.model
-            execution.provider_request_id = result.provider_request_id
-            if result.usage:
-                execution.prompt_tokens = result.usage.prompt_tokens
-                execution.completion_tokens = result.usage.completion_tokens
-            execution.estimated_cost_usd = (
-                Decimal(str(result.estimated_cost_usd))
-                if result.estimated_cost_usd is not None
-                else None
-            )
+            if rule_based:
+                execution.provider_name = "rule_based"
+                execution.model_name = "deterministic-v1"
+            elif result is not None:
+                execution.provider_name = result.provider_name
+                execution.model_name = result.model
+                execution.provider_request_id = result.provider_request_id
+                if result.usage:
+                    execution.prompt_tokens = result.usage.prompt_tokens
+                    execution.completion_tokens = result.usage.completion_tokens
+                execution.estimated_cost_usd = (
+                    Decimal(str(result.estimated_cost_usd))
+                    if result.estimated_cost_usd is not None
+                    else None
+                )
             execution.completed_at = datetime.now(UTC)
 
             task.status = WorkflowTaskStatus.completed

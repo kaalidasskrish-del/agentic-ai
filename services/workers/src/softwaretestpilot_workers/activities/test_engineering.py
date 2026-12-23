@@ -35,6 +35,10 @@ from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     WorkflowTask,
 )
 from softwaretestpilot_shared.agents.registry import AGENT_REGISTRY, AgentId
+from softwaretestpilot_shared.agents.rule_engines import (
+    build_rule_test_data,
+    build_rule_test_design,
+)
 from softwaretestpilot_shared.agents.test_data import (
     TEST_DATA_JSON_SCHEMA_HINT,
     RequirementBriefItem,
@@ -49,7 +53,11 @@ from softwaretestpilot_shared.agents.test_design import (
     TestDesignAgentOutput,
 )
 from softwaretestpilot_shared.ai import build_ai_provider
-from softwaretestpilot_shared.ai.types import AIProviderError, StructuredCompletionRequest
+from softwaretestpilot_shared.ai.types import (
+    AIProviderError,
+    ProviderNotConfiguredError,
+    StructuredCompletionRequest,
+)
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.db import get_session_factory
 
@@ -97,6 +105,14 @@ async def _clear_test_artifacts(session: AsyncSession, workflow_run_id: uuid.UUI
         delete(TestScenario).where(TestScenario.workflow_run_id == workflow_run_id)
     )
     await session.execute(delete(TestSuite).where(TestSuite.workflow_run_id == workflow_run_id))
+
+
+def _persist_rule_result(execution: AgentExecution, output_payload: dict) -> None:
+    execution.status = AgentExecutionStatus.completed
+    execution.output_payload = output_payload
+    execution.provider_name = "rule_based"
+    execution.model_name = "deterministic-v1"
+    execution.completed_at = datetime.now(UTC)
 
 
 async def _persist_provider_result(
@@ -221,24 +237,30 @@ async def run_test_design(workflow_run_id: str) -> None:
             correlation_id = run.correlation_id
             await session.commit()
 
-        provider = build_ai_provider(settings.ai_provider_config())
-        request = StructuredCompletionRequest(
-            system_prompt=_DESIGN_PROMPT,
-            user_prompt=agent_input.model_dump_json(indent=2),
-            json_schema_hint=TEST_DESIGN_JSON_SCHEMA_HINT,
-            correlation_id=correlation_id,
-            timeout_seconds=settings.ai_timeout_seconds,
-            max_retries=settings.ai_max_retries,
-        )
-        result = await provider.complete_json(request)
+        rule_based = False
+        result = None
         try:
-            output = TestDesignAgentOutput.model_validate(result.parsed_json or {})
-        except ValidationError as exc:
-            raise AIProviderError(
-                "agent_output_invalid",
-                f"Test Design output failed schema validation: {exc}",
-                retryable=False,
-            ) from exc
+            provider = build_ai_provider(settings.ai_provider_config())
+            request = StructuredCompletionRequest(
+                system_prompt=_DESIGN_PROMPT,
+                user_prompt=agent_input.model_dump_json(indent=2),
+                json_schema_hint=TEST_DESIGN_JSON_SCHEMA_HINT,
+                correlation_id=correlation_id,
+                timeout_seconds=settings.ai_timeout_seconds,
+                max_retries=settings.ai_max_retries,
+            )
+            result = await provider.complete_json(request)
+            try:
+                output = TestDesignAgentOutput.model_validate(result.parsed_json or {})
+            except ValidationError as exc:
+                raise AIProviderError(
+                    "agent_output_invalid",
+                    f"Test Design output failed schema validation: {exc}",
+                    retryable=False,
+                ) from exc
+        except ProviderNotConfiguredError:
+            rule_based = True
+            output = build_rule_test_design(agent_input)
 
         async with factory() as session:
             run = await session.get(WorkflowRun, uuid.UUID(workflow_run_id))
@@ -342,7 +364,10 @@ async def run_test_design(workflow_run_id: str) -> None:
                         )
                     )
 
-            await _persist_provider_result(execution, result, output.model_dump())
+            if rule_based:
+                _persist_rule_result(execution, output.model_dump())
+            else:
+                await _persist_provider_result(execution, result, output.model_dump())
             task.status = WorkflowTaskStatus.completed
             task.completed_at = datetime.now(UTC)
             await session.commit()
@@ -533,24 +558,30 @@ async def run_test_data(workflow_run_id: str) -> None:
             case_by_stable = {item.stable_id: item for item in test_cases}
             await session.commit()
 
-        provider = build_ai_provider(settings.ai_provider_config())
-        request = StructuredCompletionRequest(
-            system_prompt=_DATA_PROMPT,
-            user_prompt=agent_input.model_dump_json(indent=2),
-            json_schema_hint=TEST_DATA_JSON_SCHEMA_HINT,
-            correlation_id=correlation_id,
-            timeout_seconds=settings.ai_timeout_seconds,
-            max_retries=settings.ai_max_retries,
-        )
-        result = await provider.complete_json(request)
+        rule_based = False
+        result = None
         try:
-            output = TestDataAgentOutput.model_validate(result.parsed_json or {})
-        except ValidationError as exc:
-            raise AIProviderError(
-                "agent_output_invalid",
-                f"Test Data output failed schema validation: {exc}",
-                retryable=False,
-            ) from exc
+            provider = build_ai_provider(settings.ai_provider_config())
+            request = StructuredCompletionRequest(
+                system_prompt=_DATA_PROMPT,
+                user_prompt=agent_input.model_dump_json(indent=2),
+                json_schema_hint=TEST_DATA_JSON_SCHEMA_HINT,
+                correlation_id=correlation_id,
+                timeout_seconds=settings.ai_timeout_seconds,
+                max_retries=settings.ai_max_retries,
+            )
+            result = await provider.complete_json(request)
+            try:
+                output = TestDataAgentOutput.model_validate(result.parsed_json or {})
+            except ValidationError as exc:
+                raise AIProviderError(
+                    "agent_output_invalid",
+                    f"Test Data output failed schema validation: {exc}",
+                    retryable=False,
+                ) from exc
+        except ProviderNotConfiguredError:
+            rule_based = True
+            output = build_rule_test_data(agent_input)
 
         async with factory() as session:
             run = await session.get(WorkflowRun, uuid.UUID(workflow_run_id))
@@ -592,7 +623,10 @@ async def run_test_data(workflow_run_id: str) -> None:
                     )
                 )
 
-            await _persist_provider_result(execution, result, output.model_dump())
+            if rule_based:
+                _persist_rule_result(execution, output.model_dump())
+            else:
+                await _persist_provider_result(execution, result, output.model_dump())
             task.status = WorkflowTaskStatus.completed
             task.completed_at = datetime.now(UTC)
             run.status = WorkflowRunStatus.completed

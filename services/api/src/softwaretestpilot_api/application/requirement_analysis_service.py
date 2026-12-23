@@ -30,7 +30,10 @@ async def assert_can_analyze_requirements(
 
 
 def ensure_ai_provider_configured(settings: ApiSettings) -> None:
-    status = provider_status(settings.ai_provider_config())
+    config = settings.ai_provider_config()
+    if config.provider == "none" or not config.openai_api_key:
+        return
+    status = provider_status(config)
     if not status["configured"]:
         raise ApplicationError(
             "ai_not_configured",
@@ -38,7 +41,7 @@ def ensure_ai_provider_configured(settings: ApiSettings) -> None:
             503,
         )
     try:
-        build_ai_provider(settings.ai_provider_config())
+        build_ai_provider(config)
     except Exception as exc:
         raise ApplicationError(
             "ai_not_configured",

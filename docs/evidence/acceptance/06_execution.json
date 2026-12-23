@@ -1,0 +1,14 @@
+{
+  "execution_run_id": "c9b453be-e940-4cbb-ad5c-74d467ffbcb2",
+  "status": "failed",
+  "passed": 1,
+  "failed": 1,
+  "silo_keys_sample": [
+    "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-junit.xml",
+    "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-pass.spec.log",
+    "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/82bed487-3657-4f4c-805f-6d813ed44121/playwright-pass.spec.log",
+    "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-junit.xml",
+    "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-pass.spec.log"
+  ],
+  "name": "execution"
+}

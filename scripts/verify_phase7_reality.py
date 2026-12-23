@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ruff: noqa: ASYNC210, ASYNC220, E501
+# ruff: noqa: ASYNC210, ASYNC221, ASYNC251, ASYNC220, E501
 """Phase 7 live verification: execution → intelligence → API ↔ DB."""
 
 from __future__ import annotations
@@ -44,14 +44,25 @@ def _log(name: str, data: dict[str, Any]) -> None:
 
 async def _independent_metrics(project_id: uuid.UUID) -> dict[str, Any]:
     from sqlalchemy import func, select
+
     from softwaretestpilot_api.domain.execution_enums import ExecutionRunStatus
-    from softwaretestpilot_api.infrastructure.database import create_async_engine, create_session_factory
+    from softwaretestpilot_api.infrastructure.database import (
+        create_async_engine,
+        create_session_factory,
+    )
     from softwaretestpilot_api.infrastructure.models.automation_entities import AutomationArtifact
     from softwaretestpilot_api.infrastructure.models.execution_entities import ExecutionRun
     from softwaretestpilot_api.infrastructure.models.intelligence_entities import FailureFinding
     from softwaretestpilot_api.infrastructure.models.requirement_entities import RequirementRecord
-    from softwaretestpilot_api.infrastructure.models.test_entities import RequirementTestMapping, TestCaseRecord
-    from softwaretestpilot_shared.intelligence.quality_engine import QualitySourceCounts, compute_quality_metrics, reporting_window
+    from softwaretestpilot_api.infrastructure.models.test_entities import (
+        RequirementTestMapping,
+        TestCaseRecord,
+    )
+    from softwaretestpilot_shared.intelligence.quality_engine import (
+        QualitySourceCounts,
+        compute_quality_metrics,
+        reporting_window,
+    )
 
     start, _ = reporting_window(30)
     engine = create_async_engine(os.environ["STP_DATABASE_URL"], pool_pre_ping=True)
@@ -129,7 +140,10 @@ async def _seed_dual_playwright(workspace_id: uuid.UUID, project_id: uuid.UUID) 
         AutomationApprovalStatus,
         AutomationArtifactType,
     )
-    from softwaretestpilot_api.infrastructure.database import create_async_engine, create_session_factory
+    from softwaretestpilot_api.infrastructure.database import (
+        create_async_engine,
+        create_session_factory,
+    )
     from softwaretestpilot_api.infrastructure.models.automation_entities import (
         AutomationArtifact,
         AutomationProject,
@@ -165,8 +179,12 @@ async def _poll_intelligence(
     timeout_s: float = 300,
 ) -> dict[str, Any]:
     from sqlalchemy import select
+
     from softwaretestpilot_api.domain.intelligence_enums import IntelligenceRunStatus
-    from softwaretestpilot_api.infrastructure.database import create_async_engine, create_session_factory
+    from softwaretestpilot_api.infrastructure.database import (
+        create_async_engine,
+        create_session_factory,
+    )
     from softwaretestpilot_api.infrastructure.models.intelligence_entities import (
         FailureAnalysisRun,
         FailureFinding,

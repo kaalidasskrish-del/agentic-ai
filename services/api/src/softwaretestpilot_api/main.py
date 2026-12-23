@@ -18,6 +18,7 @@ from softwaretestpilot_api.api.imports import router as imports_router
 from softwaretestpilot_api.api.intelligence_routes import router as intelligence_router
 from softwaretestpilot_api.api.invitations import router as invitations_router
 from softwaretestpilot_api.api.meta import router as meta_router
+from softwaretestpilot_api.api.metrics import router as metrics_router
 from softwaretestpilot_api.api.projects import router as projects_router
 from softwaretestpilot_api.api.test_engineering_routes import router as test_engineering_router
 from softwaretestpilot_api.api.workflows_routes import router as workflows_router
@@ -29,6 +30,7 @@ from softwaretestpilot_api.infrastructure.database import (
     create_session_factory,
 )
 from softwaretestpilot_api.logging import configure_logging
+from softwaretestpilot_api.middleware.rate_limit import RateLimitMiddleware
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -40,6 +42,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_database_engine(settings)
     app.state.database_engine = engine
     app.state.session_factory = create_session_factory(engine)
+    app.state.metrics_counters = {
+        "http_requests_total": 0,
+        "http_errors_total": 0,
+        "rate_limited_total": 0,
+    }
     logger.info("api_started", extra={"environment": settings.environment})
     try:
         yield
@@ -55,6 +62,7 @@ app = FastAPI(
     openapi_url="/api/openapi.json" if settings.environment != "production" else None,
     lifespan=lifespan,
 )
+app.add_middleware(RateLimitMiddleware, requests_per_minute=settings.auth_rate_limit_per_minute)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[str(origin).rstrip("/") for origin in settings.cors_origins],
@@ -64,6 +72,7 @@ app.add_middleware(
 )
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(meta_router, prefix="/api/v1")
+app.include_router(metrics_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(workspaces_router, prefix="/api/v1")
 app.include_router(invitations_router, prefix="/api/v1")

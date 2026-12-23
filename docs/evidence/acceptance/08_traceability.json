@@ -1,0 +1,33 @@
+{
+  "project_version_id": "134e7db3-d776-4f59-8269-d077953bdaef",
+  "requirement_id": "09dc867d-8eb4-40f7-918e-e048c64b0f42",
+  "requirement_stable_id": "REQ-001",
+  "requirement_source": "README",
+  "discovery_finding_id": "52b58adf-c31b-409a-b670-ba3c362498a0",
+  "requirement_test_mapping": {
+    "requirement_id": "3c62a091-45cb-4806-afee-bde672b9e2ab",
+    "test_case_id": "7d714cf4-e946-48e1-81a1-10331621d41f"
+  },
+  "test_case_id": "55a22baf-63b8-4b48-9692-15ceb5245cae",
+  "test_case_stable_id": "TC-001A",
+  "automation_artifact_id": "6310507d-7e7e-46f8-b095-f7876195c5ab",
+  "artifact_path": "playwright/tc_001b.spec.ts",
+  "execution_run_id": "c9b453be-e940-4cbb-ad5c-74d467ffbcb2",
+  "execution_workflow_run_id": "c0dda7d8-6019-4662-9485-08e0a075f204",
+  "failure_finding_id": "e52ccf1c-e76d-492a-905c-769b1ab88c26",
+  "evidence_refs_sample": [
+    {
+      "excerpt": null,
+      "silo_key": "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-junit.xml",
+      "artifact_id": "8b537194-5dc1-4898-bbd0-917c4c606140",
+      "evidence_type": "pytest_report"
+    },
+    {
+      "excerpt": null,
+      "silo_key": "workspaces/e72aad88-4b3c-4882-b2d6-936be126a9ad/executions/c9b453be-e940-4cbb-ad5c-74d467ffbcb2/tasks/cb92b312-6584-4179-982e-553516fd70b6/playwright-pass.spec.log",
+      "artifact_id": "35b1364f-16ba-4045-afac-55b6a64a37ee",
+      "evidence_type": "test_output"
+    }
+  ],
+  "name": "traceability"
+}

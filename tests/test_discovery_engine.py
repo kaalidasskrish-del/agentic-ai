@@ -22,6 +22,12 @@ def test_discovers_react_fixture() -> None:
     assert any(item.finding_key == "react" for item in findings)
 
 
+def test_discovers_minimal_readme_fixture() -> None:
+    root = Path(__file__).parent / "fixtures" / "acceptance" / "minimal-readme"
+    findings = discover_project_tree(root)
+    assert any(item.finding_key == "readme" for item in findings)
+
+
 def test_discovers_docker_fixture() -> None:
     root = Path(__file__).parent / "fixtures" / "acceptance" / "fullstack-docker"
     findings = discover_project_tree(root)

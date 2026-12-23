@@ -6,7 +6,7 @@ investigate failures, and report quality.
 
 Authoritative spec: `docs/MASTER_BUILD_DIRECTIVE.md`.
 
-**Current status:** Phases 0–7 implemented; Phase 7 reality-verified (`docs/PHASE_7_REALITY_VERIFICATION_REPORT.md`). Phase 8 operational hardening ongoing — see `docs/IMPLEMENTATION_STATUS.md`.
+**Current status:** Phases 0–8 implemented. Full single-repo acceptance: `docs/COMPLETE_PRODUCT_ACCEPTANCE_REPORT.md`. Live OpenAI is optional (`STP_AI_PROVIDER=openai`); without keys, agents use labeled rule-based fallbacks. See `docs/IMPLEMENTATION_STATUS.md`.
 
 **Windows local setup:** `docs/LOCAL_DEVELOPMENT_WINDOWS.md`
 
@@ -54,7 +54,7 @@ These commands require Docker. The latest infrastructure verification results ar
 `TASK_001_VERIFICATION_REPORT.md`.
 
 ```powershell
-docker compose up -d
+docker compose -f compose.yaml up -d
 docker compose ps
 ```
 
@@ -120,7 +120,7 @@ Docker-dependent checks:
 
 ```powershell
 docker compose config
-docker compose up -d
+docker compose -f compose.yaml up -d
 alembic upgrade head
 Invoke-RestMethod http://localhost:8000/api/v1/health/ready
 python -m softwaretestpilot_workers.main

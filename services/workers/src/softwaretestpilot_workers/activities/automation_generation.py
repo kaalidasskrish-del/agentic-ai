@@ -52,8 +52,13 @@ from softwaretestpilot_shared.agents.automation_generator import (
     TestDatasetBriefItem,
 )
 from softwaretestpilot_shared.agents.registry import AGENT_REGISTRY, AgentId
+from softwaretestpilot_shared.agents.rule_engines import build_rule_automation
 from softwaretestpilot_shared.ai import build_ai_provider
-from softwaretestpilot_shared.ai.types import AIProviderError, StructuredCompletionRequest
+from softwaretestpilot_shared.ai.types import (
+    AIProviderError,
+    ProviderNotConfiguredError,
+    StructuredCompletionRequest,
+)
 from softwaretestpilot_shared.automation.validation import (
     validate_artifact_syntax,
     validate_test_case_mappings,
@@ -282,24 +287,30 @@ async def run_automation_generation(workflow_run_id: str) -> None:
             correlation_id = run.correlation_id
             await session.commit()
 
-        provider = build_ai_provider(settings.ai_provider_config())
-        request = StructuredCompletionRequest(
-            system_prompt=_SYSTEM_PROMPT,
-            user_prompt=agent_input.model_dump_json(indent=2),
-            json_schema_hint=AUTOMATION_GENERATOR_JSON_SCHEMA_HINT,
-            correlation_id=correlation_id,
-            timeout_seconds=settings.ai_timeout_seconds,
-            max_retries=settings.ai_max_retries,
-        )
-        result = await provider.complete_json(request)
+        rule_based = False
+        result = None
         try:
-            output = AutomationGeneratorOutput.model_validate(result.parsed_json or {})
-        except ValidationError as exc:
-            raise AIProviderError(
-                "agent_output_invalid",
-                f"Automation Generator output failed schema validation: {exc}",
-                retryable=False,
-            ) from exc
+            provider = build_ai_provider(settings.ai_provider_config())
+            request = StructuredCompletionRequest(
+                system_prompt=_SYSTEM_PROMPT,
+                user_prompt=agent_input.model_dump_json(indent=2),
+                json_schema_hint=AUTOMATION_GENERATOR_JSON_SCHEMA_HINT,
+                correlation_id=correlation_id,
+                timeout_seconds=settings.ai_timeout_seconds,
+                max_retries=settings.ai_max_retries,
+            )
+            result = await provider.complete_json(request)
+            try:
+                output = AutomationGeneratorOutput.model_validate(result.parsed_json or {})
+            except ValidationError as exc:
+                raise AIProviderError(
+                    "agent_output_invalid",
+                    f"Automation Generator output failed schema validation: {exc}",
+                    retryable=False,
+                ) from exc
+        except ProviderNotConfiguredError:
+            rule_based = True
+            output = build_rule_automation(agent_input)
 
         path_set = {item.path for item in output.artifacts}
         validation_failed = False
@@ -421,17 +432,21 @@ async def run_automation_generation(workflow_run_id: str) -> None:
 
             execution.status = AgentExecutionStatus.completed
             execution.output_payload = output.model_dump()
-            execution.provider_name = result.provider_name
-            execution.model_name = result.model
-            execution.provider_request_id = result.provider_request_id
-            if result.usage:
-                execution.prompt_tokens = result.usage.prompt_tokens
-                execution.completion_tokens = result.usage.completion_tokens
-            execution.estimated_cost_usd = (
-                Decimal(str(result.estimated_cost_usd))
-                if result.estimated_cost_usd is not None
-                else None
-            )
+            if rule_based:
+                execution.provider_name = "rule_based"
+                execution.model_name = "deterministic-v1"
+            elif result is not None:
+                execution.provider_name = result.provider_name
+                execution.model_name = result.model
+                execution.provider_request_id = result.provider_request_id
+                if result.usage:
+                    execution.prompt_tokens = result.usage.prompt_tokens
+                    execution.completion_tokens = result.usage.completion_tokens
+                execution.estimated_cost_usd = (
+                    Decimal(str(result.estimated_cost_usd))
+                    if result.estimated_cost_usd is not None
+                    else None
+                )
             execution.completed_at = datetime.now(UTC)
             task.status = WorkflowTaskStatus.completed
             task.completed_at = datetime.now(UTC)

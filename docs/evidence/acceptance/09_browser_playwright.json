@@ -1,0 +1,6 @@
+{
+  "returncode": 0,
+  "stdout_tail": "\n> @softwaretestpilot/web@0.1.0 test:e2e\n> playwright test --grep acceptance journey e2e/acceptance-journey.spec.ts\n\n\nRunning 1 test using 1 worker\n\n  ok 1 [chromium] \u00e2\u20ac\u00ba e2e\\acceptance-journey.spec.ts:6:3 \u00e2\u20ac\u00ba acceptance journey \u00e2\u20ac\u00ba registers, creates workspace and project, opens intelligence pages (4.7s)\n\n  1 passed (7.7s)\n",
+  "stderr_tail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown user config \"python\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\nnpm warn Unknown user config \"msbuild_path\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n(node:25912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+  "name": "browser_playwright"
+}

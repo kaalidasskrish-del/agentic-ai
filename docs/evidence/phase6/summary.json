@@ -1,0 +1,71 @@
+{
+  "steps": [
+    {
+      "name": "docker_build",
+      "skipped": true,
+      "image": "softwaretestpilot/execution-runner:local"
+    },
+    {
+      "name": "target_health",
+      "ok": true,
+      "url": "http://127.0.0.1:55436"
+    },
+    {
+      "name": "playwright_pass",
+      "label": "pass",
+      "launch_success": true,
+      "bundle_status": "completed",
+      "tests": [
+        {
+          "test_name": "playwright/pass.spec.ts::displays expected status badge",
+          "nodeid": "playwright/pass.spec.ts::displays expected status badge",
+          "status": "passed",
+          "duration_ms": 1261,
+          "failure_message": null,
+          "test_case_stable_id": "TC-PASS"
+        }
+      ],
+      "runner_log_tail": "\n",
+      "junit_present": true,
+      "screenshot_count": 0,
+      "trace_count": 1,
+      "output_files": [
+        "environment.json",
+        "playwright-junit.xml",
+        "playwright-pass.spec.log",
+        "results.json",
+        "test-results\\.last-run.json",
+        "test-results\\playwright-pass-displays-expected-status-badge\\trace.zip"
+      ]
+    },
+    {
+      "name": "playwright_fail",
+      "label": "fail",
+      "launch_success": true,
+      "bundle_status": "failed",
+      "tests": [
+        {
+          "test_name": "playwright/fail.spec.ts::intentional failure for verification",
+          "nodeid": "playwright/fail.spec.ts::intentional failure for verification",
+          "status": "failed",
+          "duration_ms": 6117,
+          "failure_message": "\n  playwright/fail.spec.ts:3:5 \u203a intentional failure for verification \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Error: Timed out 5000ms waiting for expect(locator).toHaveText(expected)\n\n    Locator: locator('#status-badge')\n    Expected string: \"THIS TEXT IS WRONG\"\n    Received string: \"SYSTEM OK\"\n    Call log:\n      - expect.toHaveText with timeout 5000ms\n      - waiting for locator('#status-badge')\n        9 \u00d7 locator resolved to <h1 id=\"status-badge\">SYSTEM OK</h1>\n          - unexpected value \"SYSTEM OK\"\n\n\n      3 | test('intentional failure for verification', async ({ page }) => {\n      4 |   await page.goto('/ui');\n    > 5 |   await expect(page.locator('#status-badge')).toHaveText('THIS TEXT IS WRONG');\n        |                                               ^\n      6 | });\n        at /work/playwright/fail.spec.ts:5:47\n\n    attachment #1: screenshot (image/png) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    ../output/test-results/playwright-fail-intentional-failure-for-verification/test-failed-1.png\n    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    attachment #2: trace (application/zip) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n    ../output/test-results/playwright-fail-intentional-failure-for-verification/trace.zip\n    Usage:\n\n        npx playwright show-trace ../output/test-results/playwright-fail-intentional-failure-for-verification/trace.zip\n\n    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n",
+          "test_case_stable_id": "TC-FAIL"
+        }
+      ],
+      "runner_log_tail": "\n",
+      "junit_present": true,
+      "screenshot_count": 1,
+      "trace_count": 1,
+      "output_files": [
+        "environment.json",
+        "playwright-fail.spec.log",
+        "playwright-junit.xml",
+        "results.json",
+        "test-results\\.last-run.json",
+        "test-results\\playwright-fail-intentional-failure-for-verification\\test-failed-1.png",
+        "test-results\\playwright-fail-intentional-failure-for-verification\\trace.zip"
+      ]
+    }
+  ]
+}

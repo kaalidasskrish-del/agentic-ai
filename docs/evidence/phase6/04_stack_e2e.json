@@ -1,0 +1,94 @@
+{
+  "steps": [
+    {
+      "name": "docker_security",
+      "launch_returncode": 0,
+      "stderr": "",
+      "user": "1000:1000",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "memory": 536870912,
+      "cpu_quota": 0,
+      "pids_limit": 128,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "binds": [
+        "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\stp-sec-004d668ee12a40c0a625b70c4d5edf8d:/work:ro",
+        "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\stp-sec-out-fea99780547847f7a3a2472453015277:/output:rw"
+      ]
+    },
+    {
+      "name": "api_health",
+      "ok": true,
+      "url": "http://127.0.0.1:18081"
+    },
+    {
+      "name": "temporal_execution",
+      "status": "completed",
+      "runner_mode": "docker",
+      "test_results": [
+        {
+          "id": "555b0c8a-0e55-4242-a66f-f7c6ec78e80e",
+          "execution_task_id": "d60c4070-7cf1-4f7a-8157-1ff1e6cac8ef",
+          "test_case_stable_id": null,
+          "test_name": "playwright/pass.spec.ts::displays expected status badge",
+          "status": "passed",
+          "duration_ms": 1507,
+          "failure_message": null,
+          "output_excerpt": "\nRunning 1 test using 1 worker\n\n\u001b[1A\u001b[2K[1/1] playwright/pass.spec.ts:3:5 \u203a displays expected status badge\n\u001b[1A\u001b[2K  1 passed (4.5s)\n"
+        }
+      ],
+      "artifact_count": 5
+    },
+    {
+      "name": "rbac_outsider",
+      "status_code": 403
+    },
+    {
+      "name": "silo",
+      "objects": [
+        {
+          "silo_key": "workspaces/3fb02a85-f5c8-4bf3-ad14-ebc1c43f3b0d/executions/09aa858e-9457-48c3-904f-9ac2afa015c1/tasks/d60c4070-7cf1-4f7a-8157-1ff1e6cac8ef/playwright-junit.xml",
+          "evidence_type": "pytest_report",
+          "byte_size": 502,
+          "head_content_length": 502,
+          "download_sha256": "4b78093e0303ea3ae73c4da95a223dd01de67960cef7f5518b0be24cc7524b99"
+        },
+        {
+          "silo_key": "workspaces/3fb02a85-f5c8-4bf3-ad14-ebc1c43f3b0d/executions/09aa858e-9457-48c3-904f-9ac2afa015c1/tasks/d60c4070-7cf1-4f7a-8157-1ff1e6cac8ef/playwright-pass.spec.log",
+          "evidence_type": "test_output",
+          "byte_size": 136,
+          "head_content_length": 136,
+          "download_sha256": "0f4d9240900e3f89073d2250177da04f3aa66fe9c1c76272d43690285158c28c"
+        },
+        {
+          "silo_key": "workspaces/3fb02a85-f5c8-4bf3-ad14-ebc1c43f3b0d/executions/09aa858e-9457-48c3-904f-9ac2afa015c1/tasks/d60c4070-7cf1-4f7a-8157-1ff1e6cac8ef/test-results/playwright-pass-displays-expected-status-badge/trace.zip",
+          "evidence_type": "trace",
+          "byte_size": 10002,
+          "head_content_length": 10002,
+          "download_sha256": "168dd6ce715940c7582df761c501090d6e50e898a22fc5282d9e935a132b35e9"
+        },
+        {
+          "silo_key": "workspaces/3fb02a85-f5c8-4bf3-ad14-ebc1c43f3b0d/executions/09aa858e-9457-48c3-904f-9ac2afa015c1/tasks/d60c4070-7cf1-4f7a-8157-1ff1e6cac8ef/playwright-pass.spec.log",
+          "evidence_type": "browser_log",
+          "byte_size": 136,
+          "head_content_length": 136,
+          "download_sha256": "0f4d9240900e3f89073d2250177da04f3aa66fe9c1c76272d43690285158c28c"
+        },
+        {
+          "silo_key": "workspaces/3fb02a85-f5c8-4bf3-ad14-ebc1c43f3b0d/executions/09aa858e-9457-48c3-904f-9ac2afa015c1/environment.json",
+          "evidence_type": "environment_info",
+          "byte_size": 204,
+          "head_content_length": 204,
+          "download_sha256": "e0c7a6fed79d4ec37142b5a885a60485b3dce504ed17eb00f1dff2e7dc80bb63"
+        }
+      ]
+    },
+    {
+      "name": "cancel_after_complete",
+      "status_code": 400
+    }
+  ],
+  "ok": true
+}

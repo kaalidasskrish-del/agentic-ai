@@ -40,7 +40,15 @@ from softwaretestpilot_api.infrastructure.models.execution_entities import (
     ExecutionTestResult,
 )
 from softwaretestpilot_api.infrastructure.models.workflow_entities import WorkflowRun, WorkflowTask
-from softwaretestpilot_shared.execution.isolated_launcher import launch_isolated_runner
+from softwaretestpilot_shared.execution.docker_target import (
+    PLAYWRIGHT_CONFIG_FILENAME,
+    PLAYWRIGHT_CONFIG_MJS,
+    docker_reachable_target_url,
+)
+from softwaretestpilot_shared.execution.isolated_launcher import (
+    launch_isolated_runner,
+    stop_execution_containers,
+)
 from softwaretestpilot_shared.execution.redaction import redact_secrets
 from softwaretestpilot_shared.execution.types import ExecutionManifest, ExecutionManifestTask
 from softwaretestpilot_workers.config import get_worker_settings
@@ -77,6 +85,9 @@ def _build_runner_env(target_base_url: str, allowlist: list[str]) -> str:
     lines = [
         f"STP_TARGET_BASE_URL={target_base_url}",
         f"BASE_URL={target_base_url}",
+        "HOME=/tmp",
+        "npm_config_cache=/tmp/npm",
+        "NODE_PATH=/usr/lib/node_modules",
     ]
     for entry in allowlist:
         if entry.strip():
@@ -100,6 +111,7 @@ async def mark_execution_cancelled(workflow_run_id: str) -> None:
         run.completed_at = datetime.now(UTC)
         wf.status = WorkflowRunStatus.cancelled
         wf.completed_at = datetime.now(UTC)
+        stop_execution_containers(str(run.id))
         await _append_event(
             session,
             run=run,
@@ -238,25 +250,35 @@ async def run_test_execution(workflow_run_id: str) -> str:
             message="Execution run started.",
             payload={"artifact_count": len(executable)},
         )
+        bundle_artifacts = [(artifact.path, artifact.content) for artifact in executable]
+        has_playwright = any(
+            _task_kind(artifact.artifact_type) == ExecutionTaskKind.playwright
+            for artifact in executable
+        )
+        manifest_tasks = list(tasks)
+        artifact_ids_out = list(artifact_ids)
+
         await session.commit()
 
         run_id = run.id
         wf_id = wf.id
         target_base_url = run.target_base_url
         correlation_id = run.correlation_id
-        workspace_id = run.workspace_id
 
     parsed = urlparse(target_base_url)
     host_allow = [f"{parsed.hostname}:{parsed.port}" if parsed.port else f"{parsed.hostname}:80"]
     host_allow.extend(settings.execution_network_allowlist)
+    runner_target = target_base_url.rstrip("/")
+    if settings.execution_runner_mode == "docker":
+        runner_target = docker_reachable_target_url(runner_target)
 
     manifest = ExecutionManifest(
         execution_run_id=str(run_id),
         correlation_id=correlation_id,
-        target_base_url=target_base_url.rstrip("/"),
+        target_base_url=runner_target,
         network_allowlist=host_allow,
         timeout_seconds=settings.execution_timeout_seconds,
-        tasks=tasks,
+        tasks=manifest_tasks,
     )
 
     work_parent = Path(tempfile.mkdtemp(prefix="stp-exec-work-"))
@@ -265,20 +287,25 @@ async def run_test_execution(workflow_run_id: str) -> str:
         work_dir = work_parent / "bundle"
         work_dir.mkdir()
         output_dir = output_parent
-        for artifact in executable:
-            dest = work_dir / artifact.path
+        for path, content in bundle_artifacts:
+            dest = work_dir / path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(artifact.content, encoding="utf-8")
+            dest.write_text(content, encoding="utf-8")
         (work_dir / "manifest.json").write_text(manifest.model_dump_json(), encoding="utf-8")
         (work_dir / "runner.env").write_text(
-            _build_runner_env(target_base_url, host_allow), encoding="utf-8"
+            _build_runner_env(runner_target, host_allow), encoding="utf-8"
         )
+        if has_playwright:
+            (work_dir / PLAYWRIGHT_CONFIG_FILENAME).write_text(
+                PLAYWRIGHT_CONFIG_MJS, encoding="utf-8"
+            )
 
         launch = launch_isolated_runner(
             settings,
             work_dir=work_dir,
             output_dir=output_dir,
             timeout_seconds=settings.execution_timeout_seconds,
+            execution_run_id=str(run_id),
         )
 
         async with factory() as session:
@@ -314,7 +341,7 @@ async def run_test_execution(workflow_run_id: str) -> str:
                 for m in (
                     await session.scalars(
                         select(TestCaseScriptMapping).where(
-                            TestCaseScriptMapping.automation_artifact_id.in_(artifact_ids)
+                            TestCaseScriptMapping.automation_artifact_id.in_(artifact_ids_out)
                         )
                     )
                 ).all()

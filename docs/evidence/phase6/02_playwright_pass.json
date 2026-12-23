@@ -1,0 +1,27 @@
+{
+  "label": "pass",
+  "launch_success": true,
+  "bundle_status": "completed",
+  "tests": [
+    {
+      "test_name": "playwright/pass.spec.ts::displays expected status badge",
+      "nodeid": "playwright/pass.spec.ts::displays expected status badge",
+      "status": "passed",
+      "duration_ms": 1261,
+      "failure_message": null,
+      "test_case_stable_id": "TC-PASS"
+    }
+  ],
+  "runner_log_tail": "\n",
+  "junit_present": true,
+  "screenshot_count": 0,
+  "trace_count": 1,
+  "output_files": [
+    "environment.json",
+    "playwright-junit.xml",
+    "playwright-pass.spec.log",
+    "results.json",
+    "test-results\\.last-run.json",
+    "test-results\\playwright-pass-displays-expected-status-badge\\trace.zip"
+  ]
+}

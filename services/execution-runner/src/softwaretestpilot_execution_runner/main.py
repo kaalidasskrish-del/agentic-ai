@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import mimetypes
 import os
-import xml.etree.ElementTree as ET
 import platform
 import shutil
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from softwaretestpilot_shared.execution.redaction import redact_secrets
@@ -21,7 +22,7 @@ from softwaretestpilot_shared.execution.types import (
 )
 
 
-def _parse_pytest_junit(report_path: Path) -> list[RunnerTestResultItem]:
+def _parse_junit(report_path: Path) -> list[RunnerTestResultItem]:
     if not report_path.is_file():
         return []
     root = ET.fromstring(report_path.read_text(encoding="utf-8"))
@@ -56,6 +57,51 @@ def _parse_pytest_junit(report_path: Path) -> list[RunnerTestResultItem]:
     return tests
 
 
+def _collect_output_artifacts(output_dir: Path, junit_path: Path) -> list[RunnerEvidenceItem]:
+    evidence: list[RunnerEvidenceItem] = []
+    if junit_path.is_file():
+        evidence.append(
+            RunnerEvidenceItem(
+                relative_path=junit_path.name,
+                evidence_type="pytest_report",
+                content_type="application/xml",
+            )
+        )
+    for path in sorted(output_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = str(path.relative_to(output_dir)).replace("\\", "/")
+        if rel == junit_path.name:
+            continue
+        lower = rel.lower()
+        if lower.endswith(".png"):
+            evidence.append(
+                RunnerEvidenceItem(
+                    relative_path=rel,
+                    evidence_type="screenshot",
+                    content_type="image/png",
+                )
+            )
+        elif "trace" in lower and lower.endswith(".zip"):
+            evidence.append(
+                RunnerEvidenceItem(
+                    relative_path=rel,
+                    evidence_type="trace",
+                    content_type="application/zip",
+                )
+            )
+        elif lower.endswith(".log") or lower.endswith(".txt"):
+            ctype = mimetypes.guess_type(path.name)[0] or "text/plain"
+            evidence.append(
+                RunnerEvidenceItem(
+                    relative_path=rel,
+                    evidence_type="test_output",
+                    content_type=ctype,
+                )
+            )
+    return evidence
+
+
 def _run_api_pytest(
     work_dir: Path,
     output_dir: Path,
@@ -65,12 +111,18 @@ def _run_api_pytest(
 ) -> RunnerTaskResultItem:
     rel = Path(artifact_path)
     test_file = work_dir / rel
-    report_path = output_dir / f"pytest-{rel.stem}.xml"
+    junit_path = output_dir / f"pytest-{rel.stem}.xml"
     env = os.environ.copy()
     env["STP_TARGET_BASE_URL"] = target_base_url
-    env.pop("STP_OPENAI_API_KEY", None)
-    env.pop("STP_SESSION_SECRET", None)
-    env.pop("STP_S3_SECRET_ACCESS_KEY", None)
+    for secret_key in (
+        "STP_OPENAI_API_KEY",
+        "STP_SESSION_SECRET",
+        "STP_S3_SECRET_ACCESS_KEY",
+        "STP_S3_ACCESS_KEY_ID",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+    ):
+        env.pop(secret_key, None)
     started = time.monotonic()
     proc = subprocess.run(
         [
@@ -78,7 +130,7 @@ def _run_api_pytest(
             "-m",
             "pytest",
             str(test_file),
-            f"--junitxml={report_path}",
+            f"--junitxml={junit_path}",
             "-q",
         ],
         capture_output=True,
@@ -90,23 +142,15 @@ def _run_api_pytest(
     duration_ms = int((time.monotonic() - started) * 1000)
     stdout = redact_secrets(proc.stdout)
     stderr = redact_secrets(proc.stderr)
-    tests = _parse_pytest_junit(report_path)
+    tests = _parse_junit(junit_path)
     status = "completed" if proc.returncode == 0 else "failed"
-    evidence: list[RunnerEvidenceItem] = []
-    if report_path.is_file():
-        evidence.append(
-            RunnerEvidenceItem(
-                relative_path=report_path.name,
-                evidence_type="pytest_report",
-                content_type="application/json",
-            )
-        )
     log_path = output_dir / f"pytest-{rel.stem}.log"
     log_path.write_text(stdout + "\n" + stderr, encoding="utf-8")
+    evidence = _collect_output_artifacts(output_dir, junit_path)
     evidence.append(
         RunnerEvidenceItem(
             relative_path=log_path.name,
-            evidence_type="test_output",
+            evidence_type="browser_log",
             content_type="text/plain",
         )
     )
@@ -123,6 +167,25 @@ def _run_api_pytest(
     )
 
 
+def _playwright_cli() -> list[str]:
+    env = os.environ.copy()
+    env.setdefault("HOME", "/tmp")
+    for candidate in (
+        shutil.which("playwright", path=env.get("PATH")),
+        "/usr/bin/playwright",
+        "/usr/local/bin/playwright",
+    ):
+        if candidate and Path(candidate).is_file():
+            return [candidate]
+    for candidate in (
+        shutil.which("npx", path=env.get("PATH")),
+        "/usr/bin/npx",
+    ):
+        if candidate and Path(candidate).is_file():
+            return [candidate, "playwright"]
+    return [sys.executable, "-m", "playwright"]
+
+
 def _run_playwright(
     work_dir: Path,
     output_dir: Path,
@@ -130,33 +193,54 @@ def _run_playwright(
     target_base_url: str,
     timeout_seconds: int,
 ) -> RunnerTaskResultItem:
-    npx = shutil.which("npx")
-    if npx is None:
+    spec = work_dir / artifact_path
+    if not spec.is_file():
         return RunnerTaskResultItem(
             task_id="",
             status="failed",
-            failure_message="npx not available; Playwright execution requires Node tooling in runner image.",
+            failure_message=f"Playwright spec not found: {artifact_path}",
         )
-    spec = work_dir / artifact_path
-    trace_dir = output_dir / "playwright-traces"
-    trace_dir.mkdir(parents=True, exist_ok=True)
+    junit_path = output_dir / "playwright-junit.xml"
+    junit_path.unlink(missing_ok=True)
     env = os.environ.copy()
     env["BASE_URL"] = target_base_url
     env["STP_TARGET_BASE_URL"] = target_base_url
-    config_path = work_dir / "playwright.config.ts"
-    if not config_path.is_file():
-        config_path.write_text(
-            f"""import {{ defineConfig }} from '@playwright/test';
-export default defineConfig({{
-  use: {{ baseURL: process.env.BASE_URL || '{target_base_url}', trace: 'retain-on-failure' }},
-  outputDir: '{trace_dir.as_posix()}',
-}});
-""",
-            encoding="utf-8",
+    for secret_key in (
+        "STP_OPENAI_API_KEY",
+        "STP_SESSION_SECRET",
+        "STP_S3_SECRET_ACCESS_KEY",
+        "STP_S3_ACCESS_KEY_ID",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+    ):
+        env.pop(secret_key, None)
+    config_path = None
+    for name in ("playwright.config.mjs", "playwright.config.ts", "playwright.config.js"):
+        candidate = work_dir / name
+        if candidate.is_file():
+            config_path = candidate
+            break
+    if config_path is None:
+        bundled = Path("/runner/playwright.config.mjs")
+        if bundled.is_file():
+            config_path = bundled
+    if config_path is None:
+        return RunnerTaskResultItem(
+            task_id="",
+            status="failed",
+            failure_message="Missing Playwright config in execution bundle.",
         )
+    env.setdefault("HOME", "/tmp")
+    env.setdefault("NODE_PATH", "/usr/lib/node_modules")
     started = time.monotonic()
     proc = subprocess.run(
-        [npx, "playwright", "test", str(spec), "--reporter=line"],
+        [
+            *_playwright_cli(),
+            "test",
+            str(spec),
+            "--config",
+            str(config_path),
+        ],
         capture_output=True,
         text=True,
         timeout=timeout_seconds,
@@ -166,19 +250,21 @@ export default defineConfig({{
     duration_ms = int((time.monotonic() - started) * 1000)
     stdout = redact_secrets(proc.stdout)
     stderr = redact_secrets(proc.stderr)
+    tests = _parse_junit(junit_path)
+    if not tests:
+        tests = [
+            RunnerTestResultItem(
+                test_name=artifact_path,
+                nodeid=artifact_path,
+                status="passed" if proc.returncode == 0 else "failed",
+                duration_ms=duration_ms,
+                failure_message=None if proc.returncode == 0 else stderr[-2000:],
+            )
+        ]
     status = "completed" if proc.returncode == 0 else "failed"
-    tests = [
-        RunnerTestResultItem(
-            test_name=artifact_path,
-            nodeid=artifact_path,
-            status="passed" if proc.returncode == 0 else "failed",
-            duration_ms=duration_ms,
-            failure_message=None if proc.returncode == 0 else stderr[-2000:],
-        )
-    ]
-    evidence: list[RunnerEvidenceItem] = []
-    log_path = output_dir / "playwright.log"
+    log_path = output_dir / f"playwright-{Path(artifact_path).stem}.log"
     log_path.write_text(stdout + "\n" + stderr, encoding="utf-8")
+    evidence = _collect_output_artifacts(output_dir, junit_path)
     evidence.append(
         RunnerEvidenceItem(
             relative_path=log_path.name,
@@ -186,15 +272,6 @@ export default defineConfig({{
             content_type="text/plain",
         )
     )
-    for trace in trace_dir.glob("**/*"):
-        if trace.is_file():
-            evidence.append(
-                RunnerEvidenceItem(
-                    relative_path=str(trace.relative_to(output_dir)),
-                    evidence_type="trace",
-                    content_type="application/zip",
-                )
-            )
     return RunnerTaskResultItem(
         task_id="",
         status=status,
@@ -202,7 +279,7 @@ export default defineConfig({{
         tests=tests,
         stdout=stdout[-8000:],
         stderr=stderr[-8000:],
-        failure_message=None if status == "completed" else stderr[-2000:],
+        failure_message=None if status == "completed" else stderr[-2000:] or stdout[-2000:],
         evidence=evidence,
     )
 

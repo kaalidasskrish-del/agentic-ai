@@ -1,5 +1,4 @@
 from softwaretestpilot_shared.agents.failure_analysis import (
-    FailureAnalysisInput,
     FailureAnalysisOutput,
     FailureFindingItem,
 )

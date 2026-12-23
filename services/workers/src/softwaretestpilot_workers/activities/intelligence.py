@@ -60,8 +60,14 @@ from softwaretestpilot_shared.agents.quality_assessment import (
 )
 from softwaretestpilot_shared.agents.registry import AGENT_REGISTRY, AgentId
 from softwaretestpilot_shared.ai import build_ai_provider
-from softwaretestpilot_shared.ai.types import ProviderNotConfiguredError, StructuredCompletionRequest
-from softwaretestpilot_shared.intelligence.failure_engine import build_failure_analysis, duplicate_group_key
+from softwaretestpilot_shared.ai.types import (
+    ProviderNotConfiguredError,
+    StructuredCompletionRequest,
+)
+from softwaretestpilot_shared.intelligence.failure_engine import (
+    build_failure_analysis,
+    duplicate_group_key,
+)
 from softwaretestpilot_shared.intelligence.quality_engine import (
     QualitySourceCounts,
     compute_quality_metrics,
@@ -419,7 +425,9 @@ async def run_intelligence_pipeline(workflow_run_id: str) -> str:
                 )
                 ai_result = await provider.complete_json(ai_req)
                 if ai_result.parsed_json:
-                    from softwaretestpilot_shared.agents.failure_analysis import FailureAnalysisOutput
+                    from softwaretestpilot_shared.agents.failure_analysis import (
+                        FailureAnalysisOutput,
+                    )
 
                     ai_out = FailureAnalysisOutput.model_validate(ai_result.parsed_json)
                     fa_output.findings = _merge_ai_failure_findings(

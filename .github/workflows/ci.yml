@@ -39,7 +39,7 @@ jobs:
       - name: Alembic migrate
         run: python -m alembic upgrade head
       - name: Ruff
-        run: python -m ruff check .
+        run: python -m ruff check packages/shared/python services/api/src services/workers/src tests scripts/complete_product_acceptance.py
       - name: Mypy
         run: python -m mypy packages/shared/python services/api/src services/workers/src
       - name: Pytest

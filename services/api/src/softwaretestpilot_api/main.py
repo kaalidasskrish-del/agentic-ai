@@ -12,11 +12,12 @@ from softwaretestpilot_api.api.ai_routes import router as ai_router
 from softwaretestpilot_api.api.auth import router as auth_router
 from softwaretestpilot_api.api.automation_routes import router as automation_router
 from softwaretestpilot_api.api.execution_routes import router as execution_router
-from softwaretestpilot_api.api.intelligence_routes import router as intelligence_router
 from softwaretestpilot_api.api.github_routes import router as github_router
 from softwaretestpilot_api.api.health import router as health_router
 from softwaretestpilot_api.api.imports import router as imports_router
+from softwaretestpilot_api.api.intelligence_routes import router as intelligence_router
 from softwaretestpilot_api.api.invitations import router as invitations_router
+from softwaretestpilot_api.api.meta import router as meta_router
 from softwaretestpilot_api.api.projects import router as projects_router
 from softwaretestpilot_api.api.test_engineering_routes import router as test_engineering_router
 from softwaretestpilot_api.api.workflows_routes import router as workflows_router
@@ -62,6 +63,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
 )
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(meta_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(workspaces_router, prefix="/api/v1")
 app.include_router(invitations_router, prefix="/api/v1")

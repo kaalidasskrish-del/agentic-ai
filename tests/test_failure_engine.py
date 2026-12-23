@@ -1,5 +1,8 @@
 from softwaretestpilot_shared.agents.failure_analysis import FailedTestContext, FailureAnalysisInput
-from softwaretestpilot_shared.intelligence.failure_engine import build_failure_analysis, classify_failure
+from softwaretestpilot_shared.intelligence.failure_engine import (
+    build_failure_analysis,
+    classify_failure,
+)
 
 
 def test_classify_timeout_failure() -> None:

@@ -16,8 +16,13 @@ from softwaretestpilot_api.domain.intelligence_enums import (
     IntelligenceRunStatus,
 )
 from softwaretestpilot_api.domain.workflow_enums import WorkflowRunStatus, WorkflowType
-from softwaretestpilot_api.infrastructure.models.execution_entities import ExecutionRun, ExecutionTestResult
-from softwaretestpilot_api.infrastructure.models.intelligence_entities import FailureAnalysisRun, FailureFinding
+from softwaretestpilot_api.infrastructure.models.execution_entities import (
+    ExecutionRun,
+)
+from softwaretestpilot_api.infrastructure.models.intelligence_entities import (
+    FailureAnalysisRun,
+    FailureFinding,
+)
 from softwaretestpilot_api.infrastructure.models.workflow_entities import WorkflowRun
 from softwaretestpilot_api.main import app
 
@@ -82,8 +87,13 @@ async def test_get_failure_analysis_with_findings(
         from softwaretestpilot_api.domain.automation_enums import AutomationProjectStatus
         from softwaretestpilot_api.domain.import_enums import ImportSourceType, ImportStatus
         from softwaretestpilot_api.domain.workflow_enums import AgentExecutionStatus
-        from softwaretestpilot_api.infrastructure.models.automation_entities import AutomationProject
-        from softwaretestpilot_api.infrastructure.models.import_entities import ProjectImport, ProjectVersion
+        from softwaretestpilot_api.infrastructure.models.automation_entities import (
+            AutomationProject,
+        )
+        from softwaretestpilot_api.infrastructure.models.import_entities import (
+            ProjectImport,
+            ProjectVersion,
+        )
         from softwaretestpilot_api.infrastructure.models.workflow_entities import AgentExecution
 
         import_id = uuid.uuid4()

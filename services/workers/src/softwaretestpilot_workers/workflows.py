@@ -10,6 +10,10 @@ with workflow.unsafe.imports_passed_through():
         reject_automation_review,
         run_automation_generation,
     )
+    from softwaretestpilot_workers.activities.intelligence import (
+        provision_intelligence_pipeline,
+        run_intelligence_pipeline,
+    )
     from softwaretestpilot_workers.activities.project_import import (
         mark_import_cancelled,
         mark_import_failed,
@@ -23,10 +27,6 @@ with workflow.unsafe.imports_passed_through():
         mark_test_design_pending_review,
         run_test_data,
         run_test_design,
-    )
-    from softwaretestpilot_workers.activities.intelligence import (
-        provision_intelligence_pipeline,
-        run_intelligence_pipeline,
     )
     from softwaretestpilot_workers.activities.test_execution import (
         mark_execution_cancelled,

@@ -69,10 +69,10 @@ AGENT_REGISTRY: dict[AgentId, AgentDefinition] = {
     AgentId.ui_automation: AgentDefinition(
         agent_id=AgentId.ui_automation,
         name="UI Automation Agent",
-        version="0.0.0",
-        responsibility="Planned — browser automation specs.",
-        timeout_seconds=300,
-        max_retries=1,
+        version="1.0.0",
+        responsibility="Playwright spec generation (via automation generation activity).",
+        timeout_seconds=900,
+        max_retries=2,
     ),
     AgentId.failure_analysis: AgentDefinition(
         agent_id=AgentId.failure_analysis,

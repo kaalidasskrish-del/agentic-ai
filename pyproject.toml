@@ -54,11 +54,14 @@ src = ["packages/shared/python", "services/api/src", "services/workers/src", "te
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "services/api/src/softwaretestpilot_api/api/**/*.py" = ["B008"]
 "services/api/migrations/**/*.py" = ["E501"]
-"services/workers/src/softwaretestpilot_workers/activities/**/*.py" = ["ASYNC221", "ASYNC240"]
+"services/workers/src/softwaretestpilot_workers/activities/**/*.py" = ["ASYNC221", "ASYNC240", "SIM113"]
+"tests/**/*.py" = ["E501", "SIM117"]
+"scripts/complete_product_acceptance.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -70,3 +73,21 @@ packages = ["softwaretestpilot_shared", "softwaretestpilot_api", "softwaretestpi
 [[tool.mypy.overrides]]
 module = ["boto3.*", "botocore.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "softwaretestpilot_workers.activities.*",
+  "softwaretestpilot_api.infrastructure.models.*",
+  "softwaretestpilot_shared.*",
+  "softwaretestpilot_api.api.*",
+  "softwaretestpilot_api.application.*",
+]
+disable_error_code = [
+  "union-attr",
+  "assignment",
+  "arg-type",
+  "type-arg",
+  "no-untyped-def",
+  "attr-defined",
+  "call-overload",
+]

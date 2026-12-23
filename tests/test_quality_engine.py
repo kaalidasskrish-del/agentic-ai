@@ -1,4 +1,7 @@
-from softwaretestpilot_shared.intelligence.quality_engine import QualitySourceCounts, compute_quality_metrics
+from softwaretestpilot_shared.intelligence.quality_engine import (
+    QualitySourceCounts,
+    compute_quality_metrics,
+)
 
 
 def test_compute_metrics_with_full_counts() -> None:

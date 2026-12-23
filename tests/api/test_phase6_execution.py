@@ -24,7 +24,10 @@ from softwaretestpilot_api.infrastructure.models.automation_entities import (
     AutomationArtifact,
     AutomationProject,
 )
-from softwaretestpilot_api.infrastructure.models.import_entities import ProjectImport, ProjectVersion
+from softwaretestpilot_api.infrastructure.models.import_entities import (
+    ProjectImport,
+    ProjectVersion,
+)
 from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     AgentExecution,
     WorkflowRun,

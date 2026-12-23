@@ -8,11 +8,11 @@ import uuid
 from pathlib import Path
 
 import pytest
+from tests.fixtures.sample_generated_artifacts import SAMPLE_PYTEST_API
+
 from softwaretestpilot_shared.execution.isolated_launcher import launch_isolated_runner
 from softwaretestpilot_shared.execution.types import ExecutionManifest, ExecutionManifestTask
 from softwaretestpilot_shared.settings import Settings
-
-from tests.fixtures.sample_generated_artifacts import SAMPLE_PYTEST_API
 
 
 def _free_port() -> int:

@@ -1,11 +1,14 @@
 # SoftwareTestPilot
 
-SoftwareTestPilot is a software quality engineering platform. Task 001 (foundation) and Task 002
-(identity, workspaces, project records) are implemented in this repository.
+SoftwareTestPilot is a software quality engineering platform: import a real project, discover it,
+analyze requirements, design tests, generate automation, execute in isolated Docker runners,
+investigate failures, and report quality.
 
-- Task 001: **VERIFIED WITH ENVIRONMENT LIMITATIONS** — `TASK_001_VERIFICATION_REPORT.md`
-- Task 002: **VERIFIED** — `TASK_002_VERIFICATION_REPORT.md`
-- Task 003: **VERIFIED WITH ENVIRONMENT LIMITATIONS** — `TASK_003_VERIFICATION_REPORT.md`
+Authoritative spec: `docs/MASTER_BUILD_DIRECTIVE.md`.
+
+**Current status:** Phases 0–7 implemented; Phase 7 reality-verified (`docs/PHASE_7_REALITY_VERIFICATION_REPORT.md`). Phase 8 operational hardening ongoing — see `docs/IMPLEMENTATION_STATUS.md`.
+
+**Windows local setup:** `docs/LOCAL_DEVELOPMENT_WINDOWS.md`
 
 ## Repository map
 
@@ -87,8 +90,8 @@ uvicorn softwaretestpilot_api.main:app --reload --port 8001
 python -m softwaretestpilot_workers.main
 ```
 
-Open the web shell at `http://localhost:5173`, API docs at `http://localhost:8000/api/docs`,
-and liveness at `http://localhost:8000/api/v1/health/live`.
+Open the web shell at `http://localhost:5173`, API docs at `http://127.0.0.1:8001/api/docs`,
+health summary at `http://127.0.0.1:8001/api/v1/health`, and build metadata at `http://127.0.0.1:8001/api/v1/meta`.
 
 If port `8000` is already occupied by another process, start the API on a free port and
 do not stop the foreign process unless you have identified it.
@@ -156,7 +159,6 @@ Environment limitations:
 
 ## Security posture
 
-This foundation is for local development. It has no authentication or tenant isolation and must
-not process customer data. Imported code will eventually be stored as an artifact and submitted to
-a separate hardened execution plane; it must never execute in the API or general workflow worker.
-See `docs/SECURITY_THREAT_MODEL.md`.
+Local development only until Phase 8 hardening is complete. Authentication, workspace isolation,
+and isolated Docker execution are implemented; see `docs/SECURITY_THREAT_MODEL.md`. Never commit
+`.env` or credentials.

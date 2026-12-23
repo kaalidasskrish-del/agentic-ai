@@ -8,10 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from temporalio.client import Client
 
 from softwaretestpilot_api.application.errors import ApplicationError
-from softwaretestpilot_api.application.test_engineering_service import assert_can_run_test_engineering
+from softwaretestpilot_api.application.test_engineering_service import (
+    assert_can_run_test_engineering,
+)
 from softwaretestpilot_api.config import ApiSettings
 from softwaretestpilot_api.domain.execution_enums import ExecutionRunStatus
-from softwaretestpilot_api.domain.intelligence_enums import FindingReviewStatus, IntelligenceRunStatus
+from softwaretestpilot_api.domain.intelligence_enums import (
+    FindingReviewStatus,
+    IntelligenceRunStatus,
+)
 from softwaretestpilot_api.domain.workflow_enums import WorkflowRunStatus, WorkflowType
 from softwaretestpilot_api.infrastructure.models.entities import User
 from softwaretestpilot_api.infrastructure.models.execution_entities import ExecutionRun

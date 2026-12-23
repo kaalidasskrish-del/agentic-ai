@@ -13,6 +13,13 @@ from softwaretestpilot_api.infrastructure.models.entities import (
     WorkspaceInvitation,
     WorkspaceMember,
 )
+from softwaretestpilot_api.infrastructure.models.execution_entities import (
+    ExecutionArtifact,
+    ExecutionEvent,
+    ExecutionRun,
+    ExecutionTask,
+    ExecutionTestResult,
+)
 from softwaretestpilot_api.infrastructure.models.import_entities import (
     DiscoveryFinding,
     DiscoveryJob,
@@ -22,21 +29,6 @@ from softwaretestpilot_api.infrastructure.models.import_entities import (
     ProjectVersion,
     TechnologyInventoryItem,
 )
-from softwaretestpilot_api.infrastructure.models.requirement_entities import RequirementRecord
-from softwaretestpilot_api.infrastructure.models.test_entities import (
-    RequirementTestMapping,
-    TestCaseRecord,
-    TestDataset,
-    TestScenario,
-    TestSuite,
-)
-from softwaretestpilot_api.infrastructure.models.execution_entities import (
-    ExecutionArtifact,
-    ExecutionEvent,
-    ExecutionRun,
-    ExecutionTask,
-    ExecutionTestResult,
-)
 from softwaretestpilot_api.infrastructure.models.intelligence_entities import (
     FailureAnalysisRun,
     FailureFinding,
@@ -44,6 +36,14 @@ from softwaretestpilot_api.infrastructure.models.intelligence_entities import (
     QualityAssessmentRun,
     QualityMetric,
     QualityRecommendation,
+)
+from softwaretestpilot_api.infrastructure.models.requirement_entities import RequirementRecord
+from softwaretestpilot_api.infrastructure.models.test_entities import (
+    RequirementTestMapping,
+    TestCaseRecord,
+    TestDataset,
+    TestScenario,
+    TestSuite,
 )
 from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     AgentExecution,

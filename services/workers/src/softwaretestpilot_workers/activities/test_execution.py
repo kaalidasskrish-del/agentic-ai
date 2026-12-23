@@ -51,9 +51,9 @@ from softwaretestpilot_shared.execution.isolated_launcher import (
 )
 from softwaretestpilot_shared.execution.redaction import redact_secrets
 from softwaretestpilot_shared.execution.types import ExecutionManifest, ExecutionManifestTask
+from softwaretestpilot_workers.artifacts import get_artifact_store
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.db import get_session_factory
-from softwaretestpilot_workers.artifacts import get_artifact_store
 
 
 def _task_kind(artifact_type: AutomationArtifactType) -> ExecutionTaskKind:

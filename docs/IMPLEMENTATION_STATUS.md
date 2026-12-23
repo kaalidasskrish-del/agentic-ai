@@ -1,36 +1,34 @@
 # Implementation Status
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
-## Implemented
+## Summary
 
-- npm monorepo workspace and Python 3.12 project/tooling configuration.
-- React application shell with auth-aware navigation, workspace switching, and profile menu.
-- **Task 002 — Identity & workspaces:** registration, login, logout, session cookies, `/auth/me`.
-- **Task 002 — Workspaces:** create/list/switch/settings/delete; members; invitations (token accept;
-  dev `accept_token` when email is not configured); roles owner/admin/member/viewer.
-- **Task 002 — Projects:** create, list, detail, update metadata, archive; PostgreSQL persistence.
-- FastAPI `/api/v1` routers with validation, consistent errors, and audit events.
-- Alembic migrations through `20261223_0003`.
-- SQLAlchemy models and async session infrastructure.
-- S3-compatible artifact adapter and local Silo bucket initialization.
-- Temporal worker entry point and operational probe workflow.
-- Docker Compose stack (PostgreSQL on `POSTGRES_HOST_PORT` default `5433`, Temporal, Silo).
-- Backend integration tests (auth, tenancy, roles); frontend unit tests; Playwright e2e flows.
-- **Task 003 — Import & discovery:** ZIP upload API, GitHub PAT connection, Temporal
-  `ProjectImportWorkflow`, safe ZIP handling, static discovery engine, project versions/findings,
-  import/progress/inventory UI.
+SoftwareTestPilot implements Phases **0–7** of `docs/MASTER_BUILD_DIRECTIVE.md` (import → discovery → requirements → test engineering → automation → Docker execution → failure analysis → quality intelligence). **Phase 8 (production hardening)** is in progress: operational health/metadata endpoints, Windows local-dev docs, and acceptance harnesses.
 
-## Intentionally not implemented
+## Implemented and verified (evidence in repo)
 
-QA agents (requirement analysis, test design, automation generation), test execution against
-imported apps, scoring dashboards, and Task 004+ capabilities.
+| Area | Status | Evidence |
+|------|--------|----------|
+| Identity, workspaces, projects | PASS | Phase 0–2 reports, pytest |
+| ZIP / GitHub import, discovery | PASS | `verify-github-import.ps1`, Task 003 |
+| Agent foundation, Temporal workflows | PASS | Worker registration, stack E2E |
+| Requirements & test engineering | PARTIAL | APIs/UI; live AI BLOCKED without keys |
+| Automation generation | PARTIAL | APIs/UI; live AI BLOCKED without keys |
+| Docker Playwright execution | PASS | `PHASE_6_REALITY_VERIFICATION_REPORT.md` |
+| Failure analysis & quality intelligence | PASS | `PHASE_7_REALITY_VERIFICATION_REPORT.md` |
+| Frontend (Phases 1–7 screens) | PARTIAL | Typecheck/Vitest; full browser E2E partial |
+| Phase 8 operations | PARTIAL | Health/meta, `LOCAL_DEVELOPMENT_WINDOWS.md`, `start-local.ps1` |
 
-## Known limitations
+## Eight agents (`packages/shared/python/.../registry.py`)
 
-- Invitation emails are not sent; non-production APIs may return `accept_token` for manual testing.
-- Vite proxies `/api` to `http://127.0.0.1:8001` for cookie same-origin behavior in development.
-- GitHub import uses PAT connect (no OAuth app); public repos still require a connected token.
-- Full import completion requires Temporal worker, Silo, and `git` on the worker host for GitHub.
-- Verification evidence: `TASK_003_VERIFICATION_REPORT.md`, `TASK_002_VERIFICATION_REPORT.md`,
-  `TASK_001_VERIFICATION_REPORT.md`.
+All eight `AgentId` values are registered. Functional workflows exist for: project understanding (discovery), requirement_analyst, test_design, test_data, api_automation / ui_automation (automation generation), failure_analysis, quality_assessment.
+
+## External blockers
+
+- **Live OpenAI** acceptance: requires `STP_AI_PROVIDER=openai` and `STP_OPENAI_API_KEY` in `.env` (never commit).
+- **Full click-through product acceptance** with AI-generated requirements through automation: BLOCKED until AI is configured; import + execution + intelligence paths are verified separately.
+
+## Run locally
+
+See `docs/LOCAL_DEVELOPMENT_WINDOWS.md` and `README.md`.

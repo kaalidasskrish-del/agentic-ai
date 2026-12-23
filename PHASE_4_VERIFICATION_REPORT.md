@@ -71,4 +71,5 @@ Frontend: `npm run typecheck` + `vitest` — run at commit time.
 
 ## Git
 
-Recorded after push in commit message below.
+- **Commit:** `d0c539f` — Phase 4: Test Design and Test Data agents with Temporal orchestration.
+- **Push:** `origin/main` (`8347733..d0c539f`).

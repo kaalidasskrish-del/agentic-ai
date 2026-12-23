@@ -82,8 +82,8 @@ Frontend: `npm run typecheck` and `npm test -- --run` — run during verificatio
 
 ## Git
 
-- **Commit:** `fc7c389` — Phase 3: multi-agent foundation, AI provider, Temporal requirement analysis.
-- **Push:** pending `git push origin main`
+- **Commit:** `73e619c` — Phase 3: multi-agent foundation, AI provider, Temporal requirement analysis.
+- **Push:** `origin/main` updated (`c46fbdf..73e619c`).
 
 ## Acceptance criteria checklist
 

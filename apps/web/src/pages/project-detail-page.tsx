@@ -90,6 +90,11 @@ export function ProjectDetailPage() {
             </Link>
           </Button>
           <Button variant="outline" asChild>
+            <Link to={`/w/${workspaceId}/projects/${projectId}/tests`}>
+              Test engineering
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
             <Link to={`/w/${workspaceId}/projects/${projectId}/history`}>
               Import history
             </Link>

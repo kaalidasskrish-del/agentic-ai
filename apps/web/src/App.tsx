@@ -13,6 +13,7 @@ import { ProjectDiscoveryPage } from "@/pages/project-discovery-page";
 import { ProjectImportHistoryPage } from "@/pages/project-import-history-page";
 import { ProjectImportPage } from "@/pages/project-import-page";
 import { ProjectRequirementsPage } from "@/pages/project-requirements-page";
+import { ProjectTestsPage } from "@/pages/project-tests-page";
 import { ProjectsPage } from "@/pages/projects-page";
 import { RegisterPage } from "@/pages/register-page";
 import { WorkspaceCreatePage } from "@/pages/workspace-create-page";
@@ -65,6 +66,10 @@ export default function App() {
               <Route
                 path="projects/:projectId/requirements"
                 element={<ProjectRequirementsPage />}
+              />
+              <Route
+                path="projects/:projectId/tests"
+                element={<ProjectTestsPage />}
               />
               <Route
                 path="projects/:projectId/history"

@@ -15,6 +15,7 @@ from softwaretestpilot_api.api.health import router as health_router
 from softwaretestpilot_api.api.imports import router as imports_router
 from softwaretestpilot_api.api.invitations import router as invitations_router
 from softwaretestpilot_api.api.projects import router as projects_router
+from softwaretestpilot_api.api.test_engineering_routes import router as test_engineering_router
 from softwaretestpilot_api.api.workflows_routes import router as workflows_router
 from softwaretestpilot_api.api.workspaces import router as workspaces_router
 from softwaretestpilot_api.application.errors import ApplicationError
@@ -66,6 +67,7 @@ app.include_router(imports_router, prefix="/api/v1")
 app.include_router(github_router, prefix="/api/v1")
 app.include_router(ai_router, prefix="/api/v1")
 app.include_router(workflows_router, prefix="/api/v1")
+app.include_router(test_engineering_router, prefix="/api/v1")
 
 
 def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:

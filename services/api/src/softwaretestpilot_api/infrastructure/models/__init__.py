@@ -17,6 +17,13 @@ from softwaretestpilot_api.infrastructure.models.import_entities import (
     TechnologyInventoryItem,
 )
 from softwaretestpilot_api.infrastructure.models.requirement_entities import RequirementRecord
+from softwaretestpilot_api.infrastructure.models.test_entities import (
+    RequirementTestMapping,
+    TestCaseRecord,
+    TestDataset,
+    TestScenario,
+    TestSuite,
+)
 from softwaretestpilot_api.infrastructure.models.workflow_entities import (
     AgentExecution,
     WorkflowRun,
@@ -34,7 +41,12 @@ __all__ = [
     "ProjectImport",
     "ProjectVersion",
     "RequirementRecord",
+    "RequirementTestMapping",
     "Session",
+    "TestCaseRecord",
+    "TestDataset",
+    "TestScenario",
+    "TestSuite",
     "TechnologyInventoryItem",
     "User",
     "Workspace",

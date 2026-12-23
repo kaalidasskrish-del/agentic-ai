@@ -163,7 +163,11 @@ async def test_requirement_activity_persists_with_mock_provider(
         assert run is not None
         assert run.status == WorkflowRunStatus.completed
         reqs = list(
-            (await session.scalars(select(RequirementRecord).where(RequirementRecord.workflow_run_id == run_id))).all()
+            (
+                await session.scalars(
+                    select(RequirementRecord).where(RequirementRecord.workflow_run_id == run_id)
+                )
+            ).all()
         )
         assert len(reqs) == 1
         assert reqs[0].source_reference == "pyproject.toml"

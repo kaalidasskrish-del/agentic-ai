@@ -6,16 +6,21 @@ from temporalio.worker import Worker
 
 from softwaretestpilot_shared.logging import configure_logging
 from softwaretestpilot_workers.activities import (
+    approve_test_design_review,
     mark_import_cancelled,
     mark_import_failed,
+    mark_test_design_pending_review,
     run_project_import,
     run_requirement_analysis,
+    run_test_data,
+    run_test_design,
 )
 from softwaretestpilot_workers.config import get_worker_settings
 from softwaretestpilot_workers.workflows import (
     PlatformProbeWorkflow,
     ProjectImportWorkflow,
     RequirementAnalysisWorkflow,
+    TestEngineeringWorkflow,
 )
 
 
@@ -30,12 +35,21 @@ async def run_worker() -> None:
     worker = Worker(
         client,
         task_queue=settings.temporal_task_queue,
-        workflows=[PlatformProbeWorkflow, ProjectImportWorkflow, RequirementAnalysisWorkflow],
+        workflows=[
+            PlatformProbeWorkflow,
+            ProjectImportWorkflow,
+            RequirementAnalysisWorkflow,
+            TestEngineeringWorkflow,
+        ],
         activities=[
             run_project_import,
             mark_import_failed,
             mark_import_cancelled,
             run_requirement_analysis,
+            run_test_design,
+            mark_test_design_pending_review,
+            approve_test_design_review,
+            run_test_data,
         ],
     )
     logger.info(

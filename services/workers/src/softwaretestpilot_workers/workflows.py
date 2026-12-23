@@ -13,6 +13,12 @@ with workflow.unsafe.imports_passed_through():
     from softwaretestpilot_workers.activities.requirement_analysis import (
         run_requirement_analysis,
     )
+    from softwaretestpilot_workers.activities.test_engineering import (
+        approve_test_design_review,
+        mark_test_design_pending_review,
+        run_test_data,
+        run_test_design,
+    )
 
 
 @dataclass(frozen=True)
@@ -75,6 +81,66 @@ class RequirementAnalysisWorkflow:
                 workflow_run_id,
                 start_to_close_timeout=timedelta(minutes=15),
                 retry_policy=RetryPolicy(maximum_attempts=2),
+            )
+            return "completed"
+        except Exception:
+            return "failed"
+
+
+@workflow.defn
+class TestEngineeringWorkflow:
+    def __init__(self) -> None:
+        self._approved = False
+        self._cancelled = False
+
+    @workflow.signal
+    def approve_test_design(self) -> None:
+        self._approved = True
+
+    @workflow.signal
+    def cancel_workflow(self) -> None:
+        self._cancelled = True
+
+    @workflow.run
+    async def run(self, workflow_run_id: str, human_review_required: bool = True) -> str:
+        policy = RetryPolicy(maximum_attempts=2)
+        try:
+            await workflow.execute_activity(
+                run_test_design,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=20),
+                retry_policy=policy,
+            )
+            if self._cancelled:
+                return "cancelled"
+            if human_review_required:
+                await workflow.execute_activity(
+                    mark_test_design_pending_review,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+                await workflow.wait_condition(
+                    lambda: self._approved or self._cancelled,
+                    timeout=timedelta(days=7),
+                )
+                if self._cancelled:
+                    return "cancelled"
+                await workflow.execute_activity(
+                    approve_test_design_review,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+            else:
+                await workflow.execute_activity(
+                    approve_test_design_review,
+                    workflow_run_id,
+                    start_to_close_timeout=timedelta(minutes=2),
+                )
+            await workflow.execute_activity(
+                run_test_data,
+                workflow_run_id,
+                start_to_close_timeout=timedelta(minutes=20),
+                retry_policy=policy,
             )
             return "completed"
         except Exception:

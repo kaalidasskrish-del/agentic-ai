@@ -4,10 +4,20 @@ from softwaretestpilot_workers.activities.project_import import (
     run_project_import,
 )
 from softwaretestpilot_workers.activities.requirement_analysis import run_requirement_analysis
+from softwaretestpilot_workers.activities.test_engineering import (
+    approve_test_design_review,
+    mark_test_design_pending_review,
+    run_test_data,
+    run_test_design,
+)
 
 __all__ = [
+    "approve_test_design_review",
     "mark_import_cancelled",
     "mark_import_failed",
+    "mark_test_design_pending_review",
     "run_project_import",
     "run_requirement_analysis",
+    "run_test_data",
+    "run_test_design",
 ]

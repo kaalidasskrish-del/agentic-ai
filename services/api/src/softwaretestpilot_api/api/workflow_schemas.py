@@ -50,6 +50,63 @@ class WorkflowRunResponse(BaseModel):
     agent_executions: list[AgentExecutionResponse] = Field(default_factory=list)
 
 
+class StartTestEngineeringRequest(BaseModel):
+    human_review_required: bool = True
+
+
+class TestScenarioResponse(BaseModel):
+    id: uuid.UUID
+    stable_id: str
+    title: str
+    description: str | None
+    requirement_stable_ids: list[str]
+    test_suite_id: uuid.UUID
+
+
+class TestSuiteResponse(BaseModel):
+    id: uuid.UUID
+    stable_id: str
+    name: str
+    description: str | None
+    workflow_run_id: uuid.UUID
+    scenarios: list[TestScenarioResponse] = Field(default_factory=list)
+
+
+class TestCaseResponse(BaseModel):
+    id: uuid.UUID
+    stable_id: str
+    title: str
+    test_type: str
+    priority: str
+    risk_level: str
+    preconditions: list[str]
+    steps: list[str]
+    expected_result: str
+    automation_suitability: str
+    derivation: str
+    is_inferred: bool
+    ambiguous_requirement_flags: list[str]
+    review_status: str
+    requirement_stable_ids: list[str]
+    test_scenario_id: uuid.UUID
+    workflow_run_id: uuid.UUID
+
+
+class TestDatasetResponse(BaseModel):
+    id: uuid.UUID
+    stable_id: str
+    test_case_stable_id: str
+    requirement_stable_ids: list[str]
+    dataset_kind: str
+    label: str
+    description: str | None
+    payload: list[dict]
+    deterministic_seed: str | None
+    is_synthetic: bool
+    is_inferred: bool
+    test_case_id: uuid.UUID
+
+
 class RequirementRecordResponse(BaseModel):
     id: uuid.UUID
     stable_id: str

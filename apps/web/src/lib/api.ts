@@ -343,6 +343,93 @@ export type RequirementRecord = {
   created_at: string;
 };
 
+export type TestScenarioRecord = {
+  id: string;
+  stable_id: string;
+  title: string;
+  description: string | null;
+  requirement_stable_ids: string[];
+  test_suite_id: string;
+};
+
+export type TestSuiteRecord = {
+  id: string;
+  stable_id: string;
+  name: string;
+  description: string | null;
+  workflow_run_id: string;
+  scenarios: TestScenarioRecord[];
+};
+
+export type TestCaseRecord = {
+  id: string;
+  stable_id: string;
+  title: string;
+  test_type: string;
+  priority: string;
+  risk_level: string;
+  preconditions: string[];
+  steps: string[];
+  expected_result: string;
+  automation_suitability: string;
+  derivation: string;
+  is_inferred: boolean;
+  ambiguous_requirement_flags: string[];
+  review_status: string;
+  requirement_stable_ids: string[];
+  test_scenario_id: string;
+  workflow_run_id: string;
+};
+
+export type TestDatasetRecord = {
+  id: string;
+  stable_id: string;
+  test_case_stable_id: string;
+  requirement_stable_ids: string[];
+  dataset_kind: string;
+  label: string;
+  description: string | null;
+  payload: Record<string, unknown>[];
+  deterministic_seed: string | null;
+  is_synthetic: boolean;
+  is_inferred: boolean;
+  test_case_id: string;
+};
+
+export const testEngineeringApi = {
+  generate: (
+    workspaceId: string,
+    projectId: string,
+    versionId: string,
+    body: { human_review_required?: boolean },
+  ) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/tests/generate`,
+      { method: "POST", body: JSON.stringify(body) },
+    ),
+  approveTestDesign: (
+    workspaceId: string,
+    projectId: string,
+    workflowRunId: string,
+  ) =>
+    apiRequest<WorkflowRun>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/workflows/${workflowRunId}/approve-test-design`,
+      { method: "POST" },
+    ),
+  listSuites: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<TestSuiteRecord[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/tests/suites`,
+    ),
+  listCases: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<TestCaseRecord[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/tests/cases`,
+    ),
+  listDatasets: (workspaceId: string, projectId: string, versionId: string) =>
+    apiRequest<TestDatasetRecord[]>(
+      `/api/v1/workspaces/${workspaceId}/projects/${projectId}/versions/${versionId}/tests/datasets`,
+    ),
+};
+
 export const workflowApi = {
   aiStatus: () => apiRequest<AIProviderStatus>("/api/v1/ai/status"),
   listWorkflows: (workspaceId: string, projectId: string) =>
